@@ -4,1140 +4,611 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Angus Airlines | FocusFlight</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap');
-        
-        body {
-            font-family: 'Inter', 'Noto Sans TC', sans-serif;
-            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-            color: #f8fafc; user-select: none; -webkit-user-select: none; overflow: hidden; touch-action: manipulation;
-            height: 100vh; height: 100dvh;
-        }
-
-        .glass { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); }
-
-        /* 登機證 艙等主題 */
-        .cabin-economy { --bg-top: #1e3a8a; --bg-bot: #1d4ed8; --text-col: #ffffff; }
-        .cabin-premium { --bg-top: #475569; --bg-bot: #334155; --text-col: #ffffff; }
-        .cabin-business { --bg-top: #854d0e; --bg-bot: #713f12; --text-col: #fef08a; }
-        .cabin-first { --bg-top: #000000; --bg-bot: #171717; --text-col: #d4af37; border: 1px solid #d4af37; }
-
-        /* 會員卡 級別主題 */
-        .tier-oasis { background: linear-gradient(135deg, #059669, #0f766e); color: #ffffff; border: 1px solid rgba(255,255,255,0.1); }
-        .tier-silver { background: linear-gradient(135deg, #94a3b8, #475569); color: #ffffff; border: 1px solid rgba(255,255,255,0.3); }
-        .tier-gold { background: linear-gradient(135deg, #d4af37, #b45309); color: #ffffff; border: 1px solid #fef08a; }
-        .tier-diamond { background: linear-gradient(135deg, #171717, #262626); color: #d4af37; border: 1px solid #d4af37; box-shadow: 0 10px 30px -10px rgba(212, 175, 55, 0.3); }
-
-        .boarding-pass-container { perspective: 1000px; width: 100%; max-width: 400px; margin: 0 auto; }
-        .boarding-pass {
-            background: linear-gradient(135deg, var(--bg-top), var(--bg-bot));
-            color: var(--text-col); border-radius: 16px; position: relative;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.8s;
-        }
-        .airline-brand { font-family: 'Inter', sans-serif; font-weight: 900; letter-spacing: -0.05em; }
-
-        .tear-line { height: 0; border-top: 2px dashed rgba(255, 255, 255, 0.4); position: relative; margin: 1.5rem 0; }
-        .tear-line::before, .tear-line::after { content: ''; position: absolute; top: -10px; width: 20px; height: 20px; background-color: #0f172a; border-radius: 50%; }
-        .tear-line::before { left: -30px; } .tear-line::after { right: -30px; }
-
-        .anim-tear-top { transform: translateY(-150%) rotateX(20deg) scale(0.9); opacity: 0; pointer-events: none; }
-        .anim-tear-bot { transform: translateY(100%); opacity: 0; pointer-events: none; }
-
-        /* 護照印章與背景 */
-        .passport-page {
-            background-color: #fdf6e3;
-            background-image: 
-                radial-gradient(circle at 50% 50%, rgba(200, 180, 150, 0.1) 0%, transparent 60%),
-                repeating-linear-gradient(45deg, rgba(200, 180, 150, 0.05) 0px, rgba(200, 180, 150, 0.05) 2px, transparent 2px, transparent 10px),
-                repeating-linear-gradient(-45deg, rgba(200, 180, 150, 0.05) 0px, rgba(200, 180, 150, 0.05) 2px, transparent 2px, transparent 10px);
-            box-shadow: inset 0 0 40px rgba(150, 120, 80, 0.2);
-        }
-        .stamp {
-            position: relative; padding: 0.2rem; border: 3px solid #dc2626; color: #dc2626;
-            border-radius: 50%; width: 75px; height: 75px;
-            display: flex; flex-direction: column; justify-content: center; align-items: center;
-            font-weight: 900; font-family: 'Inter', sans-serif; opacity: 0.8;
-            mix-blend-mode: multiply; background: rgba(220, 38, 38, 0.05);
-            box-shadow: inset 0 0 10px rgba(220, 38, 38, 0.2);
-        }
-        .stamp::after { content: ''; position: absolute; top: 2px; left: 2px; right: 2px; bottom: 2px; border: 1px dashed #dc2626; border-radius: 50%; }
-        .stamp-date { font-size: 0.5rem; margin-top: 2px; font-weight: 500; font-family: 'Noto Sans TC', sans-serif; }
-
-        ::-webkit-scrollbar { display: none; }
-        .progress-ring__circle { transition: stroke-dashoffset 1s linear; transform: rotate(-90deg); transform-origin: 50% 50%; }
-        .breathe { animation: breathe 4s infinite ease-in-out; }
-        @keyframes breathe { 0%, 100% { filter: drop-shadow(0 0 5px rgba(56, 189, 248, 0.4)); } 50% { filter: drop-shadow(0 0 20px rgba(56, 189, 248, 0.8)); } }
-
-        input[type=range] { -webkit-appearance: none; width: 100%; background: transparent; }
-        input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; height: 20px; width: 20px; border-radius: 50%; background: #38bdf8; cursor: pointer; margin-top: -8px; box-shadow: 0 0 10px rgba(56, 189, 248, 0.5); }
-        input[type=range]::-webkit-slider-runnable-track { width: 100%; height: 4px; cursor: pointer; background: rgba(255,255,255,0.2); border-radius: 2px; }
-
-        .locked-class { opacity: 0.4; filter: grayscale(100%); cursor: not-allowed; }
-        .seat-btn { width: 36px; height: 36px; border-radius: 8px; font-size: 10px; font-weight: bold; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
-        .seat-btn.avail { background: rgba(56, 189, 248, 0.2); border: 1px solid rgba(56, 189, 248, 0.5); color: #38bdf8; }
-        .seat-btn.avail:hover { background: rgba(56, 189, 248, 0.5); }
-        .seat-btn.taken { background: rgba(255, 255, 255, 0.05); color: rgba(255,255,255,0.2); cursor: not-allowed; }
-        .seat-gap { width: 20px; }
-
-        .toggle-checkbox:checked { right: 0; border-color: #38bdf8; }
-        .toggle-checkbox:checked + .toggle-label { background-color: #38bdf8; }
-    </style>
+    <meta name="description" content="FocusFlight — 以飛行為主題的專注計時器，累積飛行時數、蒐集護照印章。">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="color-scheme" content="dark">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+    <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="FocusFlight">
+    <link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="vendor/fontawesome/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin>
+        <link rel="stylesheet" href="vendor/fontawesome/css/fontawesome.min.css">
+    <link rel="stylesheet" href="vendor/fontawesome/css/solid.min.css">
+    <link rel="stylesheet" href="css/app.css">
 </head>
-<body class="flex flex-col bg-slate-900">
+<body class="flex flex-col">
 
-    <!-- 頂部狀態列 -->
-    <header class="flex-none pt-safe pt-5 pb-3 px-6 glass flex justify-between items-center z-10 border-b border-white/5 transition-opacity duration-300" id="mainHeader">
+    <header class="flex-none pt-safe pb-3 px-6 glass flex justify-between items-center z-10 border-b border-white/5 transition-opacity duration-300" id="mainHeader">
         <div>
             <h1 class="text-xl font-black tracking-tighter text-white">ANGUS<span class="text-sky-400">AIRLINES</span></h1>
-            <p id="userLevelDisplay" class="text-xs text-slate-300 font-medium mt-1"><i class="fas fa-plane mr-1 opacity-70"></i>Ready for Takeoff</p>
+            <p id="userLevelDisplay" class="text-xs text-slate-300 font-bold mt-1 flex items-center gap-1.5">Ready for Takeoff</p>
         </div>
-        <div class="w-10 h-10 rounded-full bg-slate-800/50 flex items-center justify-center text-sky-400 shadow-inner">
-            <i class="fas fa-plane-departure"></i>
+        <div class="flex items-center gap-2">
+            <span id="offlineBadge" class="hidden text-[10px] font-bold px-2 py-1 rounded-full bg-amber-500/20 text-amber-300"><i class="fas fa-wifi mr-1"></i>離線</span>
+            <div class="text-right leading-tight"><p class="text-[9px] text-slate-500 font-bold tracking-wider">STREAK</p><p class="text-sm font-black text-orange-400 tabular-nums"><i class="fas fa-fire text-xs mr-1"></i><span id="headerStreak">0</span> 天</p></div>
         </div>
     </header>
 
-    <!-- 主要內容區 -->
-    <main class="flex-1 overflow-y-auto min-h-0 relative p-6 w-full max-w-lg mx-auto">
-        
-        <!-- ================= 視圖 1: 航班簽派 ================= -->
-        <div id="view-dispatcher" class="hidden flex-col space-y-5 pb-10">
-            <div class="glass p-5 rounded-3xl shadow-lg">
-                <h2 class="text-xs text-slate-400 mb-4 uppercase tracking-widest font-bold flex items-center">
-                    <i class="fas fa-route mr-2 text-sky-400"></i>Flight Plan
-                </h2>
-                <div class="flex justify-between items-center mb-1">
-                    <button onclick="openSelectionModal('origin')" class="text-4xl font-black tracking-tighter hover:text-sky-200 transition" id="originCode">KHH</button>
-                    <div class="flex-1 px-4 flex flex-col items-center relative">
-                        <div class="w-full border-t-2 border-dashed border-slate-600 absolute top-1/2 -translate-y-1/2"></div>
-                        <i class="fas fa-plane text-sky-400 relative z-10 bg-[#141e30] px-2 text-xl"></i>
-                    </div>
-                    <button onclick="openSelectionModal('dest')" class="text-4xl font-black tracking-tighter text-sky-400 hover:text-sky-200 transition" id="destCode">NRT</button>
-                </div>
-                <div class="flex justify-between items-center text-sm text-slate-400 mb-6 font-medium">
-                    <span id="originName" class="cursor-pointer hover:text-white transition" onclick="openSelectionModal('origin')">高雄</span>
-                    <span id="destName" class="cursor-pointer hover:text-white transition" onclick="openSelectionModal('dest')">東京(成田)</span>
-                </div>
+    <main id="mainScroll" class="flex-1 overflow-y-auto min-h-0 relative px-5 py-5 w-full max-w-lg mx-auto">
 
-                <div class="bg-slate-800/50 rounded-2xl p-4 mb-4">
-                    <div class="flex justify-between text-sm mb-3">
-                        <span class="text-slate-300">預計專注時間</span>
-                        <span id="durationDisplay" class="font-bold text-sky-400 text-lg">2h 0m</span>
+        <!-- ================= 預訂 ================= -->
+        <section id="view-dispatcher" class="hidden flex-col space-y-4 pb-8">
+            <div class="glass rounded-3xl shadow-lg overflow-hidden">
+                <div class="p-5 pb-3">
+                    <div class="flex justify-between items-center mb-3">
+                        <h2 class="text-xs text-slate-400 uppercase tracking-widest font-bold"><i class="fas fa-route mr-2 text-sky-400"></i>Flight Plan</h2>
+                        <span id="flightNoDisplay" class="text-[10px] font-mono font-bold text-slate-400 bg-slate-800/80 px-2 py-1 rounded-md">AC-000</span>
                     </div>
-                    <input type="range" id="durationSlider" min="15" max="300" step="5" value="120" oninput="handleSliderChange()">
-                </div>
-                
-                <p class="text-center text-xs text-slate-400"><i class="fas fa-clock mr-1"></i>預計累積時數: <span class="font-bold text-white" id="milesDisplay">2h 0m</span></p>
-            </div>
-
-            <div class="glass p-5 rounded-3xl shadow-lg space-y-4">
-                <div>
-                    <label class="text-[10px] text-slate-400 font-bold uppercase tracking-wider block mb-2">Cabin Class (艙等)</label>
-                    <button onclick="openSelectionModal('class')" class="w-full bg-slate-800/80 p-3 rounded-xl flex justify-between items-center text-white hover:bg-slate-700 transition border border-transparent hover:border-sky-500/30">
-                        <span id="selectedClassDisplay" class="font-bold text-sky-400">ECONOMY (經濟艙)</span>
-                        <i class="fas fa-chevron-down text-slate-500 text-xs"></i>
-                    </button>
-                </div>
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="text-[10px] text-slate-400 font-bold uppercase tracking-wider block mb-2">Seat (座位)</label>
-                        <button onclick="openSelectionModal('seat')" class="w-full bg-slate-800/80 p-3 rounded-xl flex justify-between items-center text-white hover:bg-slate-700 transition border border-transparent hover:border-sky-500/30">
-                            <span id="selectedSeatDisplay" class="font-bold">32A</span>
-                            <i class="fas fa-chair text-slate-500 text-xs"></i>
+                    <div class="flex justify-between items-center">
+                        <button type="button" data-action="pick-airport" data-target="origin" class="text-left group">
+                            <p class="text-[9px] text-slate-500 font-bold tracking-widest">FROM</p>
+                            <p id="originCode" class="text-4xl font-black tracking-tighter group-active:text-sky-200 transition">KHH</p>
+                            <p id="originName" class="text-xs text-slate-400 font-medium truncate max-w-[110px]">高雄</p>
                         </button>
-                    </div>
-                    <div>
-                        <label class="text-[10px] text-slate-400 font-bold uppercase tracking-wider block mb-2">Gate (登機門)</label>
-                        <button onclick="editGate()" class="w-full bg-slate-800/80 p-3 rounded-xl flex justify-between items-center text-white hover:bg-slate-700 transition border border-transparent hover:border-sky-500/30">
-                            <span id="selectedGateDisplay" class="font-bold">D4</span>
-                            <i class="fas fa-edit text-slate-500 text-xs"></i>
+                        <button type="button" data-action="swap" class="w-10 h-10 rounded-full bg-slate-800/80 border border-slate-700 text-sky-400 flex items-center justify-center active:rotate-180 transition-transform duration-300" aria-label="對調出發地與目的地">
+                            <i class="fas fa-right-left"></i>
+                        </button>
+                        <button type="button" data-action="pick-airport" data-target="dest" class="text-right group">
+                            <p class="text-[9px] text-slate-500 font-bold tracking-widest">TO</p>
+                            <p id="destCode" class="text-4xl font-black tracking-tighter text-sky-400 group-active:text-sky-200 transition">NRT</p>
+                            <p id="destName" class="text-xs text-slate-400 font-medium truncate max-w-[110px] ml-auto">東京(成田)</p>
                         </button>
                     </div>
                 </div>
+                <button type="button" data-action="pick-airport" data-target="dest" class="relative block w-full h-40 border-t border-white/5" aria-label="在地圖上選擇目的地">
+                    <svg id="routePreview" class="absolute inset-0 w-full h-full"></svg>
+                    <span class="absolute bottom-2 right-3 text-[10px] font-bold text-sky-300 bg-slate-900/70 px-2 py-1 rounded-full backdrop-blur"><i class="fas fa-map-location-dot mr-1"></i>地圖選擇</span>
+                    <span id="distanceDisplay" class="absolute bottom-2 left-3 text-[10px] font-mono text-slate-300 bg-slate-900/70 px-2 py-1 rounded-full backdrop-blur">— km</span>
+                </button>
             </div>
 
-            <button onclick="bookFlight()" class="w-full bg-gradient-to-r from-sky-500 to-blue-600 text-white font-bold py-4 rounded-2xl shadow-lg hover:opacity-90 transition transform hover:scale-[1.02]">
-                <i class="fas fa-check-circle mr-2"></i>確認預訂 (Book Flight)
+            <div class="glass pt-4 pb-4 rounded-3xl shadow-lg">
+                <div class="flex justify-between items-center px-5">
+                    <span class="text-xs text-slate-400 uppercase tracking-widest font-bold"><i class="fas fa-clock mr-2 text-sky-400"></i>專注時間</span>
+                    <span id="arrivalHint" class="text-[10px] font-mono text-slate-400">ARR --:--</span>
+                </div>
+                <div class="flex items-center justify-between px-5 my-2">
+                    <button type="button" class="dur-step" data-dur-step="-5" aria-label="減少 5 分鐘"><i class="fas fa-minus"></i></button>
+                    <div id="durationDisplay" class="text-center font-black text-white tabular-nums leading-none" aria-live="polite">2h 0m</div>
+                    <button type="button" class="dur-step" data-dur-step="5" aria-label="增加 5 分鐘"><i class="fas fa-plus"></i></button>
+                </div>
+                <div class="relative">
+                    <div id="durationRuler" class="ruler" aria-label="拖曳選擇專注時間"></div>
+                    <div class="ruler-needle" aria-hidden="true"></div>
+                </div>
+                <div class="flex gap-2 mt-3 overflow-x-auto px-5" id="durationChips"></div>
+                <p class="text-[10px] text-slate-500 mt-3 text-center px-5" id="durationHint"></p>
+            </div>
+
+            <button type="button" data-action="to-seats" class="w-full bg-gradient-to-r from-sky-500 to-blue-600 text-white font-bold py-4 rounded-2xl shadow-lg shadow-sky-900/40 transition active:scale-[0.98]">
+                <i class="fas fa-chair mr-2"></i>下一步：選擇座位
             </button>
-        </div>
+            <button type="button" data-action="tier-info" class="block mx-auto -mt-2 text-[10px] text-slate-500 active:text-slate-300"><span id="cabinHint"></span> <i class="fas fa-circle-info ml-0.5 text-sky-500/80"></i> <span class="underline">會員權益</span></button>
+        </section>
 
-        <!-- ================= 視圖 2: 專屬登機室 ================= -->
-        <div id="view-boarding-pass" class="hidden flex-col justify-center items-center pb-10 h-full">
-            <h2 class="text-sm text-slate-400 font-bold tracking-widest uppercase mb-8"><i class="fas fa-ticket-alt mr-2"></i>Boarding Pass Ready</h2>
-            
+        <!-- ================= 選擇座位 ================= -->
+        <section id="view-seats" class="hidden flex-col h-full -mx-5 -my-3">
+            <div class="flex-none flex items-center gap-2 px-4 pb-3">
+                <button type="button" data-action="seats-back" class="w-10 h-10 rounded-full flex items-center justify-center text-sky-400" aria-label="返回"><i class="fas fa-chevron-left text-lg"></i></button>
+                <div class="flex-1">
+                    <h2 class="text-lg font-black text-white leading-tight">選擇座位</h2>
+                    <p class="text-[10px] text-slate-400 font-mono" id="seatsRoute">AC-000 · KHH → NRT</p>
+                </div>
+                <div class="flex gap-2 text-[9px] text-slate-400">
+                    <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-sky-500/40 border border-sky-400/60"></span>可選</span>
+                    <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-slate-700"></span>已售</span>
+                </div>
+            </div>
+            <div id="seatScroll" class="flex-1 min-h-0 overflow-y-auto px-3 pb-6"><div id="seatMap"></div></div>
+            <div class="flex-none mx-3 mb-1 glass rounded-3xl p-3 flex items-center gap-3 shadow-2xl">
+                <div class="w-14 h-14 rounded-2xl bg-sky-500/15 border border-sky-500/40 flex flex-col items-center justify-center flex-none">
+                    <span class="text-[8px] text-sky-300 font-bold">SEAT</span><span id="seatSelCode" class="text-lg font-black text-white leading-none">--</span>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p id="seatSelCabin" class="font-bold text-white text-sm truncate">請選擇座位</p>
+                    <p id="seatSelType" class="text-[10px] text-slate-400">點選座位圖上的空位</p>
+                </div>
+                <button type="button" data-action="confirm-seat" id="btnConfirmSeat" class="flex-none bg-gradient-to-r from-sky-500 to-blue-600 text-white font-bold px-5 py-3 rounded-2xl text-sm active:scale-95 transition disabled:opacity-40" disabled>確認座位</button>
+            </div>
+        </section>
+
+        <!-- ================= 登機證 ================= -->
+        <section id="view-boarding-pass" class="hidden flex-col justify-center items-center pb-6 h-full">
+            <p class="mb-5 flex items-center gap-3 text-[11px] font-bold tracking-[.2em] text-slate-300"><span class="flex items-center gap-2 text-emerald-400"><span class="bp-live"></span>BOARDING NOW</span><span class="text-slate-600">|</span><span id="bpDate">13 DEC 2026</span></p>
             <div class="boarding-pass-container">
-                <div id="boardingPass" class="boarding-pass cabin-economy p-6 cursor-pointer">
-                    <div id="bp-top" class="transition-all duration-700">
-                        <div class="flex justify-between items-center mb-6">
-                            <div class="airline-brand text-xl">ANGUS AIRLINES</div>
-                            <div class="px-2 py-1 rounded bg-black/20 text-xs font-bold tracking-widest" id="bpClass">ECONOMY</div>
+                <div id="boardingPass" class="boarding-pass cabin-economy touch-none" role="button" tabindex="0" aria-label="Swipe down to tear the stub and board">
+                    <div id="bp-top" class="px-6 pt-4 pb-4">
+                        <div class="flex justify-between items-center">
+                            <span class="airline-brand text-base">ANGUS AIRLINES</span>
+                            <span class="text-[9px] font-bold tracking-[.25em] opacity-70">BOARDING PASS</span>
                         </div>
-                        
-                        <div class="flex justify-between items-center border-b border-white/20 pb-4 mb-4">
-                            <div class="text-left">
-                                <p class="text-4xl font-black" id="bpOrigin">KHH</p>
-                                <p class="text-[10px] text-white/70 font-mono mt-1 tracking-wider" id="bpDepTime">DEP 14:00</p>
+                        <div class="flex justify-between items-end mt-5">
+                            <div><p class="text-[46px] font-black leading-none tracking-tight" id="bpOrigin">KHH</p><p class="bp-lbl mt-1.5" id="bpDepTime">14:00</p></div>
+                            <div class="flex-1 px-3 pb-6 flex flex-col items-center opacity-80">
+                                <span class="text-[9px] font-mono font-bold mb-1" id="bpDuration">2h 0m</span>
+                                <div class="w-full flex items-center gap-1"><span class="flex-1 border-t border-dashed border-current opacity-50"></span><i class="fas fa-plane text-sm"></i><span class="flex-1 border-t border-dashed border-current opacity-50"></span></div>
                             </div>
-                            <i class="fas fa-plane text-xl opacity-70"></i>
-                            <div class="text-right">
-                                <p class="text-4xl font-black" id="bpDest">NRT</p>
-                                <p class="text-[10px] text-white/70 font-mono mt-1 tracking-wider" id="bpArrTime">ARR 16:00</p>
-                            </div>
+                            <div class="text-right"><p class="text-[46px] font-black leading-none tracking-tight" id="bpDest">NRT</p><p class="bp-lbl mt-1.5" id="bpArrTime">16:00</p></div>
                         </div>
-
-                        <div class="flex justify-between items-end mb-2">
-                            <div>
-                                <p class="text-[10px] opacity-70 mb-1 font-bold">MEMBER NAME</p>
-                                <p class="font-bold text-lg uppercase truncate max-w-[150px]" id="bpPassengerName">ANGUS VIP</p>
-                            </div>
-                            <div class="text-right">
-                                <p class="text-[10px] opacity-70 mb-1 font-bold">FLIGHT</p>
-                                <p class="font-bold text-lg" id="bpFlightNum">AC-832</p>
-                            </div>
+                        <div class="flex justify-between items-end gap-3 mt-5">
+                            <div class="min-w-0"><p class="bp-lbl">PASSENGER</p><p class="bp-val truncate" id="bpPassengerName">ANGUS VIP</p></div>
+                            <div class="text-right flex-none"><p class="bp-lbl">CLASS</p><p class="bp-val whitespace-nowrap" id="bpClass">ECONOMY</p></div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2 mt-4">
+                            <div><p class="bp-lbl">FLIGHT</p><p class="bp-big" id="bpFlightNum">AC-832</p></div>
+                            <div class="text-center"><p class="bp-lbl">GATE</p><p class="bp-big" id="bpGate">D4</p></div>
+                            <div class="text-right"><p class="bp-lbl">SEAT</p><p class="bp-big" id="bpSeat">32A</p></div>
                         </div>
                     </div>
                     <div class="tear-line"></div>
-                    <div id="bp-bottom" class="flex justify-between items-center pt-2 transition-all duration-700">
-                        <div class="flex space-x-6">
-                            <div><p class="text-[10px] opacity-70 mb-1 font-bold">GATE</p><p class="font-bold text-2xl" id="bpGate">D4</p></div>
-                            <div><p class="text-[10px] opacity-70 mb-1 font-bold">SEAT</p><p class="font-bold text-2xl" id="bpSeat">32A</p></div>
+                    <div id="bp-bottom" class="px-6 pb-5 pt-2">
+                        <div id="bpBarcode" class="bp-barcode" aria-hidden="true"></div>
+                    </div>
+                </div>
+            </div>
+            <p class="mt-6 text-xs text-slate-400 font-bold flex flex-col items-center animate-bounce"><i class="fas fa-angles-down mb-1 text-sky-400"></i>向下滑動撕下存根登機</p>
+            <button type="button" data-action="cancel-booking" class="mt-6 text-xs text-slate-500 hover:text-slate-300 transition underline"><i class="fas fa-chair mr-1"></i>返回重新選位</button>
+        </section>
+
+        <!-- ================= 飛行中 ================= -->
+        <section id="view-flight" class="hidden flex-col h-full gap-3">
+            <div class="text-center flex-none relative">
+                <button type="button" data-action="aod" class="absolute left-0 top-0 w-10 h-10 rounded-full glass text-slate-300 flex items-center justify-center" aria-label="待機顯示 (AOD)"><i class="fas fa-moon"></i></button>
+                <button type="button" data-action="flight-settings" class="absolute right-0 top-0 w-10 h-10 rounded-full glass text-slate-300 flex items-center justify-center" aria-label="飛行設定"><i class="fas fa-sliders"></i></button>
+                <div class="cabin-panel belt-on" id="cabinSigns" aria-hidden="true">
+                    <svg viewBox="0 0 184 40">
+                        <defs><linearGradient id="cpBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9dde3"/><stop offset="1" stop-color="#aeb5bf"/></linearGradient></defs>
+                        <rect x="1" y="1" width="182" height="38" rx="12" fill="url(#cpBg)" stroke="#8b939e" stroke-width="1"/>
+                        <rect x="4" y="4" width="176" height="32" rx="9" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1"/>
+                        <g class="sign-ns lit">
+                            <rect x="10" y="17" width="50" height="6.5" rx="1.2" class="lw"/>
+                            <rect x="60" y="17" width="5" height="6.5" rx="1" class="lw" opacity=".75"/>
+                            <path d="M68 22 c3 -2 -2 -4 1 -6 c3 -2 -2 -4 1 -6" class="ls" fill="none" stroke-width="1.8" stroke-linecap="round"/>
+                            <path d="M73 22 c3 -2 -2 -4 1 -6 c3 -2 -2 -4 1 -6" class="ls" fill="none" stroke-width="1.8" stroke-linecap="round"/>
+                            <circle cx="38" cy="20.3" r="11" fill="none" class="lo" stroke-width="3"/>
+                            <line x1="30.2" y1="12.5" x2="45.8" y2="28.1" class="lo" stroke-width="3"/>
+                        </g>
+                        <g class="sign-sb" id="sbGroup">
+                            <path d="M92 15.5 h15 v9.5 h-15 l-2 -4.75 z" class="lw"/>
+                            <rect x="108" y="12" width="15" height="16.5" rx="2" fill="none" class="ls" stroke-width="2.4"/>
+                            <rect x="112.5" y="16.5" width="6" height="7.5" rx="1" class="lw"/>
+                            <path d="M142 20.3 h-11 m4.5 -4.5 l-4.5 4.5 l4.5 4.5" fill="none" class="lo" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M146 15 h8 v10.6 h-8 z M148.5 18 h3 v4.6 h-3 z" class="lw" fill-rule="evenodd"/>
+                            <path d="M154 16 h18 l2 4.3 l-2 4.3 h-18 z" class="lw"/>
+                        </g>
+                    </svg>
+                </div>
+                <h2 id="flightStatusText" class="text-lg font-black tracking-widest text-sky-400 uppercase">巡航中</h2>
+                <p id="flightPhaseText" class="text-[11px] text-slate-400 font-medium">請保持專注，抵達前請勿離開座位</p>
+                <p id="flightGoal" class="hidden text-[11px] text-amber-300 font-bold mt-0.5 truncate px-12"></p>
+                <div id="viewSwitch" class="inline-flex mt-2 bg-slate-800/80 p-0.5 rounded-full border border-slate-700 text-[11px] font-bold" role="tablist" aria-label="飛行畫面">
+                    <button type="button" data-fview="map" class="fv-btn"><i class="fas fa-earth-asia"></i><span>地圖</span></button>
+                    <button type="button" data-fview="window" class="fv-btn"><i class="fas fa-cloud-sun"></i><span>窗景</span></button>
+                    <button type="button" data-fview="pfd" class="fv-btn"><i class="fas fa-gauge-high"></i><span>儀表</span></button>
+                    <button type="button" data-fview="minimal" class="fv-btn"><i class="fas fa-stopwatch"></i><span>極簡</span></button>
+                </div>
+            </div>
+
+            <div id="flightCard" data-fview="map" class="relative flex-1 min-h-[220px] rounded-3xl overflow-hidden border border-white/10 bg-[#070e1c] shadow-2xl touch-pan-y">
+                <svg id="flightGlobe" class="fv fv-map absolute inset-0 w-full h-full"></svg>
+                <div id="windowScene" class="fv fv-window absolute inset-0"></div>
+                <div id="pfdScene" class="fv fv-pfd absolute inset-0 px-2 pt-2 pb-14"></div>
+                <div id="minimalScene" class="fv fv-minimal absolute inset-0 flex flex-col items-center justify-center text-center px-6">
+                    <p id="mvClock" class="text-6xl font-extralight text-slate-300 tabular-nums tracking-tight">00:00</p>
+                    <p id="mvDate" class="text-xs text-slate-500 mt-1">--</p>
+                    <div class="mt-7 flex items-center justify-center gap-2 text-slate-400">
+                        <span id="mvIcon"><i class="fas fa-brain"></i></span><span id="mvPhase" class="text-sm font-bold">專注中</span><span id="mvPhaseTime" class="text-sm font-mono tabular-nums">00:00</span>
+                    </div>
+                    <div class="mt-5 w-56 mx-auto">
+                        <div class="flex justify-between text-[10px] font-bold text-slate-500 mb-1"><span id="mvFrom">KHH</span><span id="mvRemain" class="font-mono">0:00:00</span><span id="mvTo">NRT</span></div>
+                        <div class="relative h-px bg-slate-700"><div id="mvBar" class="absolute inset-y-0 left-0 bg-slate-400" style="width:0%"></div>
+                            <i id="mvPlane" class="fas fa-plane absolute -top-[7px] text-[13px] text-slate-300 -translate-x-1/2" style="left:0%"></i></div>
+                    </div>
+                </div>
+
+                <div class="ov-top absolute top-0 inset-x-0 flex justify-between p-3 pointer-events-none bg-gradient-to-b from-[#070e1c] to-transparent">
+                    <div><p class="text-lg font-black leading-none" id="inFlightOrigin">KHH</p><p class="text-[9px] font-mono text-slate-400 mt-1" id="ifDepTime">DEP 14:00</p></div>
+                    <div class="text-center"><p class="text-[9px] font-mono font-bold text-slate-400" id="ifFlightNo">AC-000</p><p class="text-[10px] font-bold text-sky-300 mt-0.5" id="ifPhase">滑行</p></div>
+                    <div class="text-right"><p class="text-lg font-black leading-none text-sky-400" id="inFlightDest">NRT</p><p class="text-[9px] font-mono text-slate-400 mt-1" id="ifArrTime">ARR 16:00</p></div>
+                </div>
+                <div class="ov-hud absolute bottom-0 inset-x-0 pointer-events-none">
+                    <div class="grid grid-cols-4 gap-1 text-center px-2 pb-2 pt-6 bg-gradient-to-t from-[#070e1c] via-[#070e1c]/90 to-transparent">
+                        <div><p class="hud-label">ALT</p><p class="hud-val"><span id="flightAltitude">0</span><span id="flightVs" class="text-[9px] ml-0.5"></span></p></div>
+                        <div><p class="hud-label">GND SPD</p><p class="hud-val" id="flightSpeed">0 km/h</p></div>
+                        <div><p class="hud-label">剩餘距離</p><p class="hud-val" id="flightDistLeft">0 km</p></div>
+                        <div><p class="hud-label">剩餘時間</p><p class="hud-val text-sky-300" id="inFlightRemaining">0:00:00</p></div>
+                    </div>
+                </div>
+                <div class="absolute bottom-0 inset-x-0 h-1 bg-slate-800/80 pointer-events-none"><div id="flightProgressBar" class="h-full w-full origin-left bg-sky-400" style="transform: scaleX(0)"></div></div>
+            </div>
+
+            <div id="phasePanel" class="flex-none flex items-center gap-4 glass rounded-3xl p-3">
+                <div class="relative w-28 h-28 flex-none">
+                    <svg class="absolute inset-0 w-full h-full" viewBox="0 0 100 100" aria-hidden="true">
+                        <circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="7"></circle>
+                        <circle id="phaseProgress" class="progress-ring__circle" cx="50" cy="50" r="42" fill="none" stroke="#38bdf8" stroke-width="7" stroke-linecap="round" stroke-dasharray="263.9" stroke-dashoffset="263.9"></circle>
+                    </svg>
+                    <div class="absolute inset-0 flex flex-col items-center justify-center">
+                        <span id="phaseIcon" class="text-sky-400 text-sm mb-0.5"><i class="fas fa-brain"></i></span>
+                        <span id="phaseTimeLeft" class="text-xl font-black font-mono tracking-tighter leading-none tabular-nums" role="timer">25:00</span>
+                    </div>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p id="phaseLabel" class="text-xs font-bold text-sky-400 uppercase tracking-widest">距離機上服務</p>
+                    <p id="flightServiceCycle" class="text-[10px] text-slate-500 mt-1">第 1 段 · 每 25 分鐘</p>
+                    <div id="cycleDots" class="flex gap-1.5 mt-3"></div>
+                    <p class="text-[10px] text-slate-500 mt-2">本次專注 <span id="focusSoFar" class="text-white font-bold">0m</span><span id="distractionInfo"></span></p>
+                </div>
+            </div>
+
+            <div class="flex-none space-y-2">
+                <button type="button" id="btnServiceBell" data-action="bell" class="hidden flight-btn bg-slate-800/80 text-sky-400 border border-sky-500/30"><i class="fas fa-bell mr-2"></i>呼叫空服員 (提早休息)</button>
+                <button type="button" id="btnService" data-action="break" class="hidden flight-btn bg-gradient-to-r from-yellow-500 to-amber-600 text-white"><i class="fas fa-mug-hot mr-2"></i>開始享用服務 (休息)</button>
+                <button type="button" id="btnLongService" data-action="break-long" class="hidden flight-btn bg-gradient-to-r from-purple-500 to-pink-600 text-white"><i class="fas fa-utensils mr-2"></i>享用豪華餐食 (長休息)</button>
+                <button type="button" id="btnResume" data-action="resume" class="hidden flight-btn bg-gradient-to-r from-sky-500 to-blue-600 text-white"><i class="fas fa-chair mr-2"></i>繫好安全帶 (繼續專注)</button>
+                <button type="button" id="btnEndBreakEarly" data-action="resume" class="hidden flight-btn bg-slate-800/80 text-slate-300 border border-slate-600"><i class="fas fa-forward mr-2"></i>提早結束休息</button>
+                <div class="flex gap-2" id="flightControls">
+                    <button type="button" data-action="abort" class="flex-1 glass text-red-400 py-3 rounded-2xl font-bold text-sm active:bg-red-900/30 transition"><i class="fas fa-ban mr-1"></i>取消航班</button>
+                    <button type="button" data-action="early-land" class="flex-1 glass text-sky-400 py-3 rounded-2xl font-bold text-sm active:bg-sky-900/30 transition"><i class="fas fa-plane-arrival mr-1"></i>提早降落</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= 會員 ================= -->
+        <section id="view-member" class="hidden flex-col pb-8 space-y-4">
+            <div class="member-card-wrap">
+                <div id="memberCard" class="member-card tier-oasis rounded-3xl p-5 shadow-2xl relative overflow-hidden flex-none" role="button" tabindex="0" data-action="tier-info" aria-label="查看會員權益">
+                    <div class="mc-holo"></div><div class="mc-shine"></div>
+                    <div id="mcWatermark" class="mc-watermark" aria-hidden="true"></div>
+                    <div class="relative z-10 flex flex-col h-full">
+                        <div class="flex justify-between items-start">
+                            <div class="font-black tracking-widest text-xl flex items-center space-x-2" id="mcTopLevel"></div>
+                            <div class="text-right"><p class="airline-brand text-sm opacity-90">ANGUS AIRLINES</p><p class="text-[8px] opacity-60 mt-0.5">輕觸查看權益 <i class="fas fa-hand-pointer"></i></p></div>
                         </div>
-                        <div class="text-right animate-pulse">
-                            <span class="text-xs font-bold bg-white/20 px-3 py-2 rounded-full shadow-inner flex flex-col items-center">
-                                <i class="fas fa-angle-double-down mb-1"></i>滑動登機
-                            </span>
+                        <div class="mt-auto">
+                            <p class="font-bold text-xl uppercase tracking-wider truncate leading-tight" id="mcName">ANGUS VIP</p>
+                            <p class="font-mono text-xs tracking-[.2em] opacity-80 mt-0.5" id="mcNumber">AC 000 0000</p>
+                        </div>
+                        <div class="flex justify-between items-end pt-3 mt-3 border-t border-white/20">
+                            <div><p class="text-[8px] opacity-70 mb-0.5 font-bold tracking-wider">TOTAL HOURS</p><p class="font-black text-xl tracking-widest" id="mcTotalHours">0h 0m</p></div>
+                            <div class="text-right"><p class="text-[8px] opacity-70 mb-0.5 font-bold tracking-wider" id="mcValidityLabel">VALID THRU</p><p class="font-mono text-sm tracking-widest" id="mcValidity">--</p></div>
                         </div>
                     </div>
                 </div>
             </div>
-            <button onclick="cancelBooking()" class="mt-8 text-xs text-slate-500 hover:text-slate-300 transition underline"><i class="fas fa-undo mr-1"></i>取消預訂返回</button>
-        </div>
 
-        <!-- ================= 視圖 3: 飛行中 ================= -->
-        <div id="view-flight" class="hidden flex-col items-center pb-4 h-full">
-            <div class="text-center w-full mb-2 mt-1 flex-none">
-                <h2 id="flightStatusText" class="text-2xl font-black mb-1 tracking-widest text-sky-400 uppercase">巡航中</h2>
-                <p id="flightPhaseText" class="text-xs text-slate-400 font-medium">請保持專注，抵達前請勿離開座位</p>
-            </div>
-
-            <div class="glass w-full rounded-2xl p-4 mb-4 relative overflow-hidden shadow-2xl flex-none">
-                <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(#38bdf8 1px, transparent 1px); background-size: 15px 15px;"></div>
-                <div class="relative z-10">
-                    <div class="flex justify-between items-end mb-2">
-                        <div class="text-left"><p class="text-2xl font-black text-white" id="inFlightOrigin">KHH</p></div>
-                        <div class="text-right"><p class="text-2xl font-black text-sky-400" id="inFlightDest">NRT</p></div>
-                    </div>
-                    
-                    <div class="relative w-full h-1.5 bg-slate-700/50 rounded-full my-3">
-                        <div id="flightProgressBar" class="absolute top-0 left-0 h-full bg-sky-400 rounded-full shadow-[0_0_10px_#38bdf8]" style="width: 0%;"></div>
-                        <i id="flightProgressIcon" class="fas fa-plane text-white absolute top-1/2 -translate-y-1/2 -translate-x-1/2 drop-shadow-md text-lg" style="left: 0%;"></i>
-                    </div>
-                    <div class="flex justify-between text-[9px] text-slate-400 font-mono font-bold mb-3">
-                        <span id="ifDepTime">DEP 14:00</span>
-                        <span id="ifArrTime">ARR 16:00</span>
-                    </div>
-
-                    <div class="grid grid-cols-3 gap-2 text-center border-t border-slate-700/50 pt-2">
-                        <div><p class="text-[9px] text-slate-400 uppercase mb-0.5">Altitude</p><p class="font-mono text-white text-xs font-bold transition-all duration-1000" id="flightAltitude">0 ft</p></div>
-                        <div><p class="text-[9px] text-slate-400 uppercase mb-0.5">Speed</p><p class="font-mono text-white text-xs font-bold transition-all duration-1000" id="flightSpeed">0 km/h</p></div>
-                        <div><p class="text-[9px] text-slate-400 uppercase mb-0.5">剩餘飛行時間</p><p class="font-mono text-white text-xs font-bold text-sky-300" id="inFlightRemaining">02:00:00</p></div>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="relative w-48 h-48 mb-6 mt-2 flex items-center justify-center flex-none">
-                <svg class="absolute w-full h-full" viewBox="0 0 100 100">
-                    <circle cx="50" cy="50" r="46" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="2"></circle>
-                    <circle id="globalProgress" class="progress-ring__circle" cx="50" cy="50" r="46" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="2" stroke-dasharray="289" stroke-dashoffset="0"></circle>
-                    <circle cx="50" cy="50" r="40" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="6"></circle>
-                    <circle id="phaseProgress" class="progress-ring__circle breathe" cx="50" cy="50" r="40" fill="none" stroke="#38bdf8" stroke-width="6" stroke-linecap="round" stroke-dasharray="251" stroke-dashoffset="0"></circle>
-                </svg>
-                <div class="absolute inset-0 flex flex-col justify-center items-center text-center z-10 pt-1">
-                    <span id="phaseTimeLeft" class="text-4xl font-black font-mono tracking-tighter text-white drop-shadow-lg leading-none">25:00</span>
-                    <span id="phaseLabel" class="text-[10px] font-bold text-sky-400 uppercase tracking-widest mt-2">距離機上服務</span>
-                    <span id="flightServiceCycle" class="text-[8px] text-slate-500 mt-1">(每 25 分鐘 1 次)</span>
-                </div>
-            </div>
-
-            <div class="w-full space-y-3 mt-auto flex-none">
-                <button id="btnServiceBell" onclick="ringServiceBell()" class="w-full bg-slate-800/80 text-sky-400 border border-sky-500/30 font-bold py-3 rounded-2xl shadow hover:bg-slate-700 transition text-sm">
-                    <i class="fas fa-bell mr-2"></i>呼叫空服員 (提早休息)
-                </button>
-                <button id="btnService" onclick="takeBreak(false)" class="hidden w-full bg-gradient-to-r from-yellow-500 to-amber-600 text-white font-bold py-3 rounded-2xl shadow-lg hover:opacity-90 text-sm">
-                    <i class="fas fa-concierge-bell mr-2"></i>開始享用服務 (休息)
-                </button>
-                <button id="btnLongService" onclick="takeBreak(true)" class="hidden w-full bg-gradient-to-r from-purple-500 to-pink-600 text-white font-bold py-3 rounded-2xl shadow-lg hover:opacity-90 text-sm">
-                    <i class="fas fa-utensils mr-2"></i>享用豪華餐食 (長休息)
-                </button>
-                <button id="btnResume" onclick="resumeFocus()" class="hidden w-full bg-gradient-to-r from-sky-500 to-blue-600 text-white font-bold py-3 rounded-2xl shadow-lg hover:opacity-90 text-sm">
-                    <i class="fas fa-chair mr-2"></i>繫好安全帶 (繼續專注)
-                </button>
-                <button id="btnEndBreakEarly" onclick="resumeFocus()" class="hidden w-full bg-slate-800/80 text-slate-300 border border-slate-600 font-bold py-3 rounded-2xl shadow hover:bg-slate-700 transition text-sm">
-                    <i class="fas fa-undo mr-2"></i>提早結束休息
-                </button>
-                <div class="flex space-x-3" id="flightControls">
-                    <button onclick="abortFlightPrompt()" class="flex-1 glass text-red-400 py-3 rounded-2xl font-bold text-sm hover:bg-red-900/20 transition">緊急迫降</button>
-                    <button onclick="earlyLandPrompt()" class="flex-1 glass text-sky-400 py-3 rounded-2xl font-bold text-sm hover:bg-sky-900/20 transition">提早降落</button>
-                </div>
-            </div>
-        </div>
-
-        <!-- ================= 視圖 4: 會員中心 (無裁切滾動版) ================= -->
-        <div id="view-member" class="hidden flex-col pb-10 space-y-4">
-            <!-- 實體會員卡設計 -->
-            <div id="memberCard" class="tier-oasis rounded-3xl p-5 shadow-2xl relative overflow-hidden flex-none">
-                <div class="absolute inset-0 opacity-20" style="background-image: linear-gradient(45deg, transparent 40%, rgba(255,255,255,0.4) 50%, transparent 60%); pointer-events: none;"></div>
-                <div class="relative z-10 flex flex-col h-full justify-between">
-                    <div class="flex justify-between items-start mb-6">
-                        <div class="font-black tracking-widest text-xl flex items-center space-x-2" id="mcTopLevel">
-                            <!-- JS動態塞入星等與稱號 -->
-                        </div>
-                        <button onclick="showTierInfo()" class="w-8 h-8 rounded-full bg-black/20 flex items-center justify-center hover:bg-black/40 transition">
-                            <i class="fas fa-info-circle"></i>
-                        </button>
-                    </div>
-                    
-                    <div class="mb-5">
-                        <p class="text-[9px] opacity-70 mb-0.5 font-bold tracking-wider">MEMBER NAME</p>
-                        <p class="font-bold text-xl uppercase tracking-wider" id="mcName">ANGUS VIP</p>
-                    </div>
-
-                    <div class="flex justify-between items-end pt-3 border-t border-white/20">
-                        <div>
-                            <p class="text-[8px] opacity-70 mb-0.5 font-bold tracking-wider">TOTAL HOURS</p>
-                            <p class="font-black text-xl tracking-widest" id="mcTotalHours">0h 0m</p>
-                        </div>
-                        <div class="text-right">
-                            <p class="text-[8px] opacity-70 mb-0.5 font-bold tracking-wider">VALID THRU</p>
-                            <p class="font-mono text-sm tracking-widest" id="mcValidity">12/2026</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 保級進度條 -->
             <div class="bg-slate-800/80 rounded-2xl p-4 flex-none border border-slate-700 shadow-inner">
                 <div class="flex justify-between text-[10px] font-bold tracking-wider mb-2 text-slate-300">
-                    <span id="mcProgressText">距離升級 Silver Wing 還需 10h</span>
+                    <span id="mcProgressText">距離升級 SILVER 還需 10h</span>
                     <span id="mcProgressPercent" class="text-sky-400">0%</span>
                 </div>
                 <div class="w-full bg-slate-900 h-2 rounded-full overflow-hidden border border-slate-700">
                     <div id="mcProgressBar" class="bg-gradient-to-r from-sky-500 to-blue-500 h-full rounded-full transition-all duration-1000" style="width: 0%"></div>
                 </div>
-                <p class="text-[8px] text-slate-500 mt-2 text-right">QUALIFYING PERIOD: 30-DAY ROLLING</p>
+                <div class="flex justify-between text-[9px] text-slate-500 mt-2"><span id="mcExpiryHint"></span><span>近 30 天累積 <span id="mcQualifying" class="text-slate-300 font-bold">0h 0m</span></span></div>
             </div>
 
-            <!-- 飛行統計資料 (Statistics) -->
-            <div class="glass rounded-3xl p-5 relative flex-col flex border border-slate-700">
-                <h2 class="text-sm font-black text-white tracking-widest uppercase mb-4 flex-none"><i class="fas fa-chart-pie mr-2 text-sky-400"></i>Flight Statistics</h2>
-                <div class="grid grid-cols-2 gap-3">
-                    <div class="bg-slate-800/80 p-4 rounded-2xl border border-slate-700/50 flex flex-col justify-center items-center text-center">
-                        <p class="text-[10px] text-slate-400 font-bold mb-1">總航班數 (Total)</p>
-                        <p class="text-2xl font-black text-white" id="statTotalFlights">0</p>
-                    </div>
-                    <div class="bg-slate-800/80 p-4 rounded-2xl border border-slate-700/50 flex flex-col justify-center items-center text-center">
-                        <p class="text-[10px] text-slate-400 font-bold mb-1">最常造訪 (Top Dest)</p>
-                        <p class="text-2xl font-black text-sky-400" id="statTopDest">-</p>
-                    </div>
-                    <div class="bg-slate-800/80 p-4 rounded-2xl border border-slate-700/50 flex flex-col justify-center items-center text-center">
-                        <p class="text-[10px] text-slate-400 font-bold mb-1">完美抵達 (Arrived)</p>
-                        <p class="text-2xl font-black text-emerald-400" id="statArrived">0</p>
-                    </div>
-                    <div class="bg-slate-800/80 p-4 rounded-2xl border border-slate-700/50 flex flex-col justify-center items-center text-center">
-                        <p class="text-[10px] text-slate-400 font-bold mb-1">提早降落 (Early)</p>
-                        <p class="text-2xl font-black text-yellow-400" id="statEarly">0</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- ================= 視圖 5: 護照頁 (切換護照與日誌) ================= -->
-        <div id="view-passport" class="hidden flex-col h-full pb-6 space-y-4">
-            <div class="flex bg-slate-800 p-1.5 rounded-xl flex-none shadow-inner border border-slate-700">
-                <button onclick="togglePassportTab('stamps')" id="tabStamps" class="flex-1 py-2 text-sm font-bold bg-slate-600 text-white rounded-lg shadow transition">護照印章</button>
-                <button onclick="togglePassportTab('logbook')" id="tabLogbook" class="flex-1 py-2 text-sm font-bold text-slate-400 hover:text-white transition">飛行日誌</button>
+            <div class="glass rounded-3xl px-4 py-3 flex items-center gap-3">
+                <span class="row-icon bg-orange-500/15 text-orange-400"><i class="fas fa-fire"></i></span>
+                <div class="flex-1"><p class="text-[10px] text-slate-400 font-bold">連續專注</p><p class="text-white font-black text-lg leading-tight"><span id="statStreak">0</span> 天</p></div>
+                <div class="text-right"><p class="text-[10px] text-slate-400 font-bold">最長紀錄</p><p class="text-orange-300 font-black text-lg leading-tight"><span id="statBestStreak">0</span> 天</p></div>
             </div>
 
-            <!-- 護照印章區 -->
-            <div id="passportContent" class="flex-1 passport-page rounded-3xl p-6 relative overflow-hidden flex flex-col border border-amber-900/10 shadow-2xl">
-                <i class="fas fa-plane absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-[15rem] text-amber-900/5"></i>
-                <div class="relative z-10 flex flex-col h-full">
-                    <div class="flex justify-between items-center border-b-2 border-amber-900/20 pb-4 mb-6 flex-none">
-                        <h2 class="text-3xl font-black text-amber-900 tracking-tighter">PASSPORT</h2>
-                        <div class="text-right">
-                            <p class="text-[8px] font-bold text-amber-900/60 uppercase tracking-widest">Official Document</p>
-                            <p class="text-[10px] font-mono text-amber-900/80 tracking-widest">VISA & ENTRY</p>
-                        </div>
+            <div class="glass rounded-3xl p-4">
+                <div class="flex justify-between items-center mb-3">
+                    <h2 class="text-sm font-black text-white tracking-widest uppercase"><i class="fas fa-chart-column mr-2 text-sky-400"></i>專注統計</h2>
+                    <div class="flex items-center gap-1">
+                        <button type="button" data-action="stat-prev" class="w-7 h-7 rounded-full text-slate-400 active:bg-white/10" aria-label="上一期"><i class="fas fa-chevron-left text-xs"></i></button>
+                        <span id="statPeriodLabel" class="text-xs font-bold text-slate-200 min-w-[92px] text-center tabular-nums">本週</span>
+                        <button type="button" data-action="stat-next" class="w-7 h-7 rounded-full text-slate-400 active:bg-white/10 disabled:opacity-25" aria-label="下一期"><i class="fas fa-chevron-right text-xs"></i></button>
                     </div>
-                    <div id="stampArea" class="relative z-10 flex-1 overflow-y-auto grid grid-cols-3 gap-y-6 gap-x-2 justify-items-center content-start pr-1 pb-10">
-                        <!-- 動態產生 -->
+                </div>
+                <div class="flex gap-2 mb-4">
+                <div class="flex flex-1 bg-slate-800/80 p-0.5 rounded-lg text-xs font-bold" id="statPeriodTabs">
+                    <button type="button" data-period="day" class="period-btn">日</button>
+                    <button type="button" data-period="week" class="period-btn">週</button>
+                    <button type="button" data-period="month" class="period-btn">月</button>
+                    <button type="button" data-period="year" class="period-btn">年</button>
+                    <button type="button" data-period="all" class="period-btn">全部</button>
+                </div>
+                <button type="button" data-action="share-stats" class="share-btn w-11" aria-label="分享會員卡與專注統計"><i class="fas fa-share-nodes"></i></button>
+                </div>
+                <div class="flex items-end justify-between mb-3">
+                    <div><p class="text-[10px] text-slate-400 font-bold">專注時數</p><p class="text-3xl font-black text-white tabular-nums leading-tight" id="psTotal">0m</p></div>
+                    <p class="text-[11px] font-bold" id="psDelta"></p>
+                </div>
+                <div id="periodChart" class="flex items-end gap-[3px] h-32"></div>
+                <div id="periodAxis" class="flex justify-between text-[9px] text-slate-500 mt-1.5"></div>
+                <div class="mt-5 bg-slate-800/60 rounded-2xl p-3.5 border border-slate-700/50">
+                    <div class="flex justify-between items-baseline">
+                        <p class="text-xs font-bold text-slate-300"><i class="fas fa-plane text-sky-400 mr-1.5"></i>航班 <span id="psFlights" class="text-white text-lg font-black ml-1">0</span> 趟</p>
+                        <p class="text-[11px] text-slate-400">完成率 <span id="psRate" class="text-emerald-400 font-black text-sm">-</span></p>
                     </div>
+                    <div class="flex h-2.5 rounded-full overflow-hidden bg-slate-700/60 mt-2.5 gap-0.5" id="psOutcomeBar"></div>
+                    <div class="flex justify-between text-[10px] text-slate-400 mt-2">
+                        <span><span class="inline-block w-2 h-2 rounded-full bg-emerald-400 mr-1"></span>完美抵達 <b id="psArrived" class="text-white">0</b></span>
+                        <span><span class="inline-block w-2 h-2 rounded-full bg-yellow-400 mr-1"></span>提早降落 <b id="psEarly" class="text-white">0</b></span>
+                        <span><span class="inline-block w-2 h-2 rounded-full bg-rose-400 mr-1"></span>取消 <b id="psCancelled" class="text-white">0</b></span>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2 mt-2">
+                    <div class="stat-row"><i class="fas fa-stopwatch text-sky-400"></i><span class="flex-1">平均每趟</span><b id="psAvg">-</b></div>
+                    <div class="stat-row"><i class="fas fa-trophy text-amber-300"></i><span class="flex-1">最長專注</span><b id="psLongest">-</b></div>
+                    <div class="stat-row"><i class="fas fa-clock text-amber-400"></i><span class="flex-1">黃金時段</span><b id="psPeak">-</b></div>
+                    <div class="stat-row"><i class="fas fa-mobile-screen text-pink-300"></i><span class="flex-1">平均離開</span><b id="psAway">-</b></div>
                 </div>
             </div>
 
-            <!-- 飛行日誌區 -->
-            <div id="logbookContent" class="glass flex-1 rounded-3xl p-4 relative overflow-hidden flex-col min-h-0 hidden border border-slate-700">
-                <div class="flex justify-between items-center border-b border-slate-700/50 pb-3 mb-4 flex-none">
-                    <h2 class="text-lg font-black text-white tracking-widest uppercase"><i class="fas fa-book mr-2 text-sky-400"></i>Logbook</h2>
-                    <p class="text-xs text-slate-400" id="logbookTotalHours">Total: 0h 0m</p>
-                </div>
-                <div id="logbookArea" class="flex-1 overflow-y-auto flex flex-col space-y-3 pr-1 pb-4">
-                    <!-- 動態產生 -->
+        </section>
+
+        <!-- ================= 護照 ================= -->
+        <section id="view-passport" class="hidden flex-col pb-8 space-y-3">
+            <div class="flex gap-2 flex-none">
+            <div class="flex flex-1 bg-slate-800 p-1 rounded-xl border border-slate-700" role="tablist">
+                <button type="button" role="tab" data-action="passport-tab" data-tab="stamps" class="tab-btn"><i class="fas fa-passport mr-1"></i>護照</button>
+                <button type="button" role="tab" data-action="passport-tab" data-tab="records" class="tab-btn"><i class="fas fa-book-open mr-1"></i>航班日誌</button>
+            </div>
+            <button type="button" data-action="share-passport" class="share-btn w-12" aria-label="分享護照與航線圖卡"><i class="fas fa-share-nodes"></i></button>
+            </div>
+
+            <div id="tab-stamps" class="flex-col space-y-3">
+                <div class="passport-book">
+                    <div id="ppData"></div>
+                    <div class="pp-fold" aria-hidden="true"></div>
+                    <div id="ppStamps"></div>
                 </div>
             </div>
-        </div>
 
-        <!-- ================= 視圖 6: 全域設定與資料管理 ================= -->
-        <div id="view-settings" class="hidden flex-col h-full pb-6">
-            <h2 class="text-2xl font-black text-white tracking-widest uppercase mb-4 flex-none"><i class="fas fa-sliders-h text-sky-400 mr-2"></i>Settings</h2>
-            
-            <div class="flex-1 overflow-y-auto space-y-5 pr-1 pb-10">
-                <div class="glass p-5 rounded-3xl space-y-5">
-                    <div>
-                        <label class="text-xs text-slate-400 font-bold uppercase tracking-wider block mb-2">護照姓名 (Passenger Name)</label>
-                        <input type="text" id="setPassengerName" class="w-full bg-slate-800/80 text-white p-3 rounded-xl border border-slate-700 focus:outline-none focus:border-sky-500 uppercase font-bold" onchange="saveSettings()">
-                    </div>
-                    <div>
-                        <label class="text-xs text-slate-400 font-bold uppercase tracking-wider block mb-2">預設出發地邏輯</label>
-                        <div class="grid grid-cols-3 gap-2 bg-slate-800/50 p-1 rounded-xl">
-                            <button onclick="setOriginLogic('last')" id="btnLogicLast" class="py-2 text-sm rounded-lg font-bold bg-sky-500 text-white shadow transition">上次降落</button>
-                            <button onclick="setOriginLogic('fixed')" id="btnLogicFixed" class="py-2 text-sm rounded-lg font-bold text-slate-400 hover:text-white transition">固定總部</button>
-                            <button onclick="setOriginLogic('random')" id="btnLogicRandom" class="py-2 text-sm rounded-lg font-bold text-slate-400 hover:text-white transition">隨機</button>
-                        </div>
-                    </div>
-                    <div id="fixedBaseSetting" class="hidden border-t border-slate-700/50 pt-4 mt-4">
-                        <label class="text-xs text-slate-400 font-bold uppercase tracking-wider block mb-2">設定固定總部機場</label>
-                        <button onclick="openSelectionModal('base')" class="w-full bg-slate-800/80 p-3 rounded-xl flex justify-between items-center text-white hover:bg-slate-700 transition border border-slate-700">
-                            <span id="baseAirportName">高雄 (KHH)</span>
-                            <i class="fas fa-chevron-right text-slate-500"></i>
-                        </button>
+            <div id="tab-records" class="hidden flex-col space-y-3">
+                <div class="rounded-3xl overflow-hidden border border-slate-700 bg-[#0b1426] relative h-[46dvh] flex flex-col">
+                    <div id="routesMap" class="flex-1 min-h-0"></div>
+                    <div class="absolute top-3 left-3 right-3 flex justify-between pointer-events-none">
+                        <span class="text-[10px] font-bold bg-slate-900/80 px-2 py-1 rounded-full text-slate-300 backdrop-blur" id="routesSummary">0 條航線</span>
+                        <span class="text-[10px] bg-slate-900/80 px-2 py-1 rounded-full text-slate-400 backdrop-blur">雙指縮放</span>
                     </div>
                 </div>
-
-                <div class="glass p-5 rounded-3xl space-y-5">
-                    <div class="flex justify-between items-center border-b border-slate-700/50 pb-4">
-                        <div>
-                            <label class="text-sm text-white font-bold tracking-wider block">機上服務系統</label>
-                            <p class="text-[10px] text-slate-400 mt-1">啟用番茄鐘循環與休息提醒</p>
-                        </div>
-                        <div class="relative inline-block w-12 mr-2 align-middle select-none transition duration-200 ease-in">
-                            <input type="checkbox" id="setEnablePomodoro" onchange="saveSettings()" class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer border-slate-400 z-10 top-0 left-0"/>
-                            <label for="setEnablePomodoro" class="toggle-label block overflow-hidden h-6 rounded-full bg-slate-700 cursor-pointer"></label>
-                        </div>
-                    </div>
-                    <div id="pomodoroSettingsBlock" class="space-y-6 pt-2">
-                        <div>
-                            <div class="flex justify-between mb-2"><label class="text-xs text-slate-400 font-bold uppercase tracking-wider">專注區間</label><span id="setPomodoroVal" class="text-sm font-bold text-sky-400">25 分鐘</span></div>
-                            <input type="range" id="setPomodoroSlider" min="10" max="120" step="5" value="25" onchange="saveSettings()">
-                        </div>
-                        <div>
-                            <div class="flex justify-between mb-2"><label class="text-xs text-slate-400 font-bold uppercase tracking-wider">短休息 (一般服務)</label><span id="setRestVal" class="text-sm font-bold text-yellow-500">5 分鐘</span></div>
-                            <input type="range" id="setRestSlider" min="3" max="15" step="1" value="5" onchange="saveSettings()" class="accent-yellow-500">
-                        </div>
-                        <div>
-                            <div class="flex justify-between mb-2"><label class="text-xs text-slate-400 font-bold uppercase tracking-wider">長休息 (供餐服務)</label><span id="setLongRestVal" class="text-sm font-bold text-purple-400">15 分鐘</span></div>
-                            <p class="text-[9px] text-slate-500 mb-2">每 4 個循環自動觸發一次長休息</p>
-                            <input type="range" id="setLongRestSlider" min="10" max="45" step="5" value="15" onchange="saveSettings()" class="accent-purple-500">
-                        </div>
-                    </div>
+                <div class="grid grid-cols-3 gap-2">
+                    <div class="stat-tile"><p class="stat-label">降落次數</p><p class="stat-val text-emerald-400" id="statLandings">0</p></div>
+                    <div class="stat-tile"><p class="stat-label">造訪機場</p><p class="stat-val text-sky-400" id="statAirports">0</p></div>
+                    <div class="stat-tile"><p class="stat-label">最常造訪</p><p class="stat-val text-sky-400" id="statTopDest">-</p></div>
                 </div>
-
-                <div class="glass p-5 rounded-3xl space-y-4 border border-red-900/30">
-                    <h3 class="text-xs text-slate-400 font-bold uppercase tracking-wider mb-2"><i class="fas fa-database mr-2 text-slate-300"></i>Data Management</h3>
-                    <p class="text-[10px] text-slate-500 mb-4">您的所有飛行紀錄皆保存在設備本地端。建議定期匯出備份。</p>
-                    
-                    <div class="grid grid-cols-2 gap-3">
-                        <button onclick="exportData()" class="bg-slate-800 border border-slate-700 text-white font-bold py-3 rounded-xl hover:bg-slate-700 transition text-xs flex items-center justify-center shadow">
-                            <i class="fas fa-file-export mr-2 text-emerald-400"></i>匯出備份
-                        </button>
-                        <button onclick="document.getElementById('importFile').click()" class="bg-slate-800 border border-slate-700 text-white font-bold py-3 rounded-xl hover:bg-slate-700 transition text-xs flex items-center justify-center shadow">
-                            <i class="fas fa-file-import mr-2 text-sky-400"></i>匯入還原
-                        </button>
-                        <input type="file" id="importFile" class="hidden" accept=".json" onchange="importData(event)">
+                <div class="glass rounded-2xl p-3 flex items-center justify-around text-center">
+                    <div><p class="stat-label">累積飛行距離</p><p class="font-black text-white" id="statDistance">0 km</p></div>
+                    <div class="w-px h-8 bg-slate-700"></div>
+                    <div><p class="stat-label">約繞地球</p><p class="font-black text-white"><span id="statEarth">0</span> 圈</p></div>
+                </div>
+                <div class="glass rounded-3xl p-4 border border-slate-700">
+                    <div class="flex justify-between items-center border-b border-slate-700/50 pb-3 mb-3">
+                        <h2 class="text-lg font-black text-white tracking-widest uppercase"><i class="fas fa-book mr-2 text-sky-400"></i>Logbook</h2>
+                        <p class="text-xs text-slate-400" id="logbookTotalHours">Total: 0h 0m</p>
                     </div>
-                    <button onclick="clearDataPrompt()" class="w-full bg-red-900/20 border border-red-900/50 text-red-400 font-bold py-3 mt-2 rounded-xl hover:bg-red-900/40 transition text-xs shadow">
-                        <i class="fas fa-trash-alt mr-2"></i>清除所有資料 (Reset)
+                    <div id="logbookArea" class="flex flex-col gap-2"></div>
+                </div>
+            </div>
+            <input type="file" id="photoFile" class="hidden" accept="image/*">
+        </section>
+
+        <!-- ================= 設定 ================= -->
+        <section id="view-settings" class="hidden flex-col pb-8 space-y-5">
+            <h2 class="text-2xl font-black text-white tracking-widest uppercase"><i class="fas fa-sliders text-sky-400 mr-2"></i>Settings</h2>
+
+            <div id="installCard" class="hidden glass p-4 rounded-3xl border border-sky-500/30">
+                <div class="flex items-center gap-4">
+                    <img src="icons/icon-192.png" alt="" class="w-12 h-12 rounded-xl flex-none">
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-bold text-white">安裝 FocusFlight App</p>
+                        <p id="installHint" class="text-[10px] text-slate-400 mt-1">加入主畫面，全螢幕使用並支援離線。</p>
+                    </div>
+                    <button type="button" id="installBtn" data-action="install" class="flex-none bg-sky-500 text-white text-xs font-bold px-4 py-2 rounded-xl">安裝</button>
+                </div>
+            </div>
+
+            <div>
+                <p class="group-title">乘客</p>
+                <div class="settings-group">
+                    <button type="button" class="set-row" data-action="edit-name">
+                        <span class="row-icon bg-sky-500/15 text-sky-400"><i class="fas fa-id-badge"></i></span>
+                        <span class="flex-1 text-left">護照姓名</span>
+                        <span class="set-value" id="valName">ANGUS VIP</span><i class="fas fa-chevron-right text-slate-600 text-xs"></i>
                     </button>
                 </div>
             </div>
-        </div>
+
+            <div>
+                <p class="group-title">航班</p>
+                <div class="settings-group">
+                    <button type="button" class="set-row" data-action="open-sub" data-sub="pomodoro">
+                        <span class="row-icon bg-amber-500/15 text-amber-400"><i class="fas fa-bell-concierge"></i></span>
+                        <span class="flex-1 text-left">機上服務 (番茄鐘)</span>
+                        <span class="set-value" id="valPomodoro">25 / 5 / 15</span><i class="fas fa-chevron-right text-slate-600 text-xs"></i>
+                    </button>
+                    <button type="button" class="set-row" data-action="open-sub" data-sub="origin">
+                        <span class="row-icon bg-emerald-500/15 text-emerald-400"><i class="fas fa-location-dot"></i></span>
+                        <span class="flex-1 text-left">預設出發地</span>
+                        <span class="set-value" id="valOrigin">上次降落</span><i class="fas fa-chevron-right text-slate-600 text-xs"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div>
+                <p class="group-title">飛行體驗</p>
+                <div class="settings-group">
+                    <label class="set-row" for="setWakeLock">
+                        <span class="row-icon bg-yellow-500/15 text-yellow-300"><i class="fas fa-sun"></i></span>
+                        <span class="flex-1">飛行時保持螢幕常亮</span>
+                        <input type="checkbox" id="setWakeLock" data-setting="wakeLock" class="switch">
+                    </label>
+                    <label class="set-row" for="setPreflight">
+                        <span class="row-icon bg-sky-500/15 text-sky-300"><i class="fas fa-person-walking-luggage"></i></span>
+                        <span class="flex-1"><span class="block">登機歡迎與起飛前準備</span><span class="block text-[10px] text-slate-500 font-normal">撕下登機證後的準備畫面與倒數</span></span>
+                        <input type="checkbox" id="setPreflight" data-setting="preflight" class="switch">
+                    </label>
+                    <label class="set-row" for="setSound">
+                        <span class="row-icon bg-purple-500/15 text-purple-300"><i class="fas fa-volume-high"></i></span>
+                        <span class="flex-1">提示音效</span>
+                        <input type="checkbox" id="setSound" data-setting="sound" class="switch">
+                    </label>
+                    <label class="set-row" for="setNoise">
+                        <span class="row-icon bg-indigo-500/15 text-indigo-300"><i class="fas fa-wind"></i></span>
+                        <span class="flex-1">引擎白噪音</span>
+                        <input type="checkbox" id="setNoise" data-setting="whiteNoise" class="switch">
+                    </label>
+                    <label class="set-row" for="setAod">
+                        <span class="row-icon bg-slate-500/15 text-slate-300"><i class="fas fa-moon"></i></span>
+                        <span class="flex-1"><span class="block">閒置自動進入 AOD</span><span class="block text-[10px] text-slate-500 font-normal">飛行中無操作一段時間後切換為待機顯示</span></span>
+                        <input type="checkbox" id="setAod" data-setting="aodAuto" class="switch">
+                    </label>
+                    <div class="set-row cursor-default" id="aodDelayRow">
+                        <span class="row-icon"></span>
+                        <span class="flex-1 text-xs text-slate-400">閒置時間</span>
+                        <div class="flex gap-1" data-aod-delays></div>
+                    </div>
+                    <label class="set-row" for="setVibrate">
+                        <span class="row-icon bg-pink-500/15 text-pink-300"><i class="fas fa-mobile-screen-button"></i></span>
+                        <span class="flex-1">震動提示</span>
+                        <input type="checkbox" id="setVibrate" data-setting="vibrate" class="switch">
+                    </label>
+                    <button type="button" class="set-row" data-action="notif-permission">
+                        <span class="row-icon bg-red-500/15 text-red-300"><i class="fas fa-bell"></i></span>
+                        <span class="flex-1 text-left">通知</span>
+                        <span class="set-value" id="valNotif">未開啟</span><i class="fas fa-chevron-right text-slate-600 text-xs"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div>
+                <p class="group-title">資料 · 所有紀錄僅保存在本機</p>
+                <div class="settings-group">
+                    <button type="button" class="set-row" data-action="export">
+                        <span class="row-icon bg-emerald-500/15 text-emerald-400"><i class="fas fa-file-export"></i></span>
+                        <span class="flex-1 text-left">匯出備份</span><i class="fas fa-chevron-right text-slate-600 text-xs"></i>
+                    </button>
+                    <button type="button" class="set-row" data-action="import">
+                        <span class="row-icon bg-sky-500/15 text-sky-400"><i class="fas fa-file-import"></i></span>
+                        <span class="flex-1 text-left">匯入還原</span><i class="fas fa-chevron-right text-slate-600 text-xs"></i>
+                    </button>
+                    <button type="button" class="set-row" data-action="clear-data">
+                        <span class="row-icon bg-red-500/15 text-red-400"><i class="fas fa-trash-can"></i></span>
+                        <span class="flex-1 text-left text-red-400">清除所有資料</span>
+                    </button>
+                </div>
+                <input type="file" id="importFile" class="hidden" accept=".json,application/json">
+            </div>
+
+            <div>
+                <p class="group-title">關於</p>
+                <div class="settings-group">
+                    <button type="button" class="set-row" data-action="share-app">
+                        <span class="row-icon bg-sky-500/15 text-sky-400"><i class="fas fa-share-from-square"></i></span>
+                        <span class="flex-1 text-left">分享此 App</span><i class="fas fa-chevron-right text-slate-600 text-xs"></i>
+                    </button>
+                </div>
+            </div>
+
+            <p class="text-center text-[10px] text-slate-600" id="versionInfo">FocusFlight</p>
+        </section>
     </main>
 
-    <!-- 底部導覽列 -->
-    <nav id="bottomNav" class="flex-none pb-safe pb-4 pt-3 px-4 glass flex justify-between items-center z-20 h-[80px] border-t border-slate-800 transition-opacity duration-300">
-        <div class="nav-item active flex-1 flex flex-col items-center cursor-pointer text-sky-400 transition" onclick="switchView('dispatcher', this)">
-            <i class="fas fa-plane-departure text-xl mb-1"></i><span class="text-[10px] font-bold mt-1">預訂</span>
-        </div>
-        <div class="nav-item flex-1 flex flex-col items-center cursor-pointer text-slate-500 hover:text-slate-300 transition" onclick="switchView('member', this)">
-            <i class="fas fa-id-card text-xl mb-1"></i><span class="text-[10px] font-bold mt-1">會員</span>
-        </div>
-        <div class="nav-item flex-1 flex flex-col items-center cursor-pointer text-slate-500 hover:text-slate-300 transition" onclick="switchView('passport', this)">
-            <i class="fas fa-passport text-xl mb-1"></i><span class="text-[10px] font-bold mt-1">護照</span>
-        </div>
-        <div class="nav-item flex-1 flex flex-col items-center cursor-pointer text-slate-500 hover:text-slate-300 transition" onclick="switchView('settings', this)">
-            <i class="fas fa-sliders-h text-xl mb-1"></i><span class="text-[10px] font-bold mt-1">設定</span>
-        </div>
+    <nav id="bottomNav" class="flex-none pb-safe pt-2 px-4 glass flex justify-between items-center z-20 border-t border-slate-800 transition-opacity duration-300" aria-label="主要導覽">
+        <button type="button" class="nav-item" data-view="dispatcher"><i class="fas fa-plane-departure text-xl"></i><span>飛行</span></button>
+        <button type="button" class="nav-item" data-view="member"><i class="fas fa-id-card text-xl"></i><span>會員</span></button>
+        <button type="button" class="nav-item" data-view="passport"><i class="fas fa-passport text-xl"></i><span>護照</span></button>
+        <button type="button" class="nav-item" data-view="settings"><i class="fas fa-sliders text-xl"></i><span>設定</span></button>
     </nav>
 
-    <!-- 萬用 Modal -->
-    <div id="selectionModal" class="hidden fixed inset-0 z-[60] bg-slate-900/95 flex flex-col px-6 pt-safe pt-12 pb-6 backdrop-blur-sm transition-opacity opacity-0 duration-300">
-        <div class="flex justify-between items-center mb-6 flex-none">
-            <h3 class="text-xl font-black text-white" id="modalTitle">選擇</h3>
-            <button onclick="closeSelectionModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 flex items-center justify-center hover:text-white transition"><i class="fas fa-times"></i></button>
+    <!-- 底部面板 (選擇器) -->
+    <div id="sheet" class="hidden fixed inset-0 z-[80]" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+        <div class="sheet-backdrop absolute inset-0 bg-black/60 backdrop-blur-sm" data-action="close-sheet"></div>
+        <div id="sheetPanel" class="sheet-panel absolute inset-x-0 bottom-0 max-w-lg mx-auto bg-slate-900 border-t border-slate-700 rounded-t-3xl flex flex-col pb-safe">
+            <div class="flex-none pt-2 pb-3 px-5">
+                <div class="w-10 h-1 rounded-full bg-slate-700 mx-auto mb-3"></div>
+                <div class="flex justify-between items-center gap-3">
+                    <h3 class="text-lg font-black text-white" id="sheetTitle">選擇</h3>
+                    <div id="sheetHeaderExtra" class="flex-1 flex justify-end"></div>
+                    <button type="button" data-action="close-sheet" class="w-8 h-8 flex-none rounded-full bg-slate-800 text-slate-400 flex items-center justify-center" aria-label="關閉"><i class="fas fa-xmark"></i></button>
+                </div>
+            </div>
+            <div id="sheetBody" class="flex-1 min-h-0 overflow-y-auto px-5 pb-4"></div>
         </div>
-        <div id="modalList" class="flex-1 overflow-y-auto space-y-3 pr-2 pb-10"></div>
     </div>
 
-    <!-- 客製化系統提示框 -->
-    <div id="customDialog" class="hidden fixed inset-0 z-[100] bg-slate-900/80 flex items-center justify-center px-6 backdrop-blur-sm transition-opacity opacity-0 duration-300">
-        <div class="bg-slate-800 border border-slate-700 rounded-3xl p-6 w-full max-w-sm shadow-2xl transform transition-transform scale-95 duration-300" id="customDialogCard">
-            <h3 id="cdTitle" class="text-lg font-black text-white mb-2 tracking-wide flex items-center"><i class="fas fa-info-circle text-sky-400 mr-2 text-xl" id="cdIcon"></i><span id="cdTitleText">機長廣播</span></h3>
+    <!-- 設定子頁 -->
+    <div id="subpage" class="subpage fixed inset-0 z-[70] bg-slate-900 flex flex-col" aria-hidden="true">
+        <div class="flex-none pt-safe pb-3 px-4 flex items-center gap-2 border-b border-white/5 glass">
+            <button type="button" data-action="close-sub" class="w-10 h-10 rounded-full flex items-center justify-center text-sky-400" aria-label="返回"><i class="fas fa-chevron-left text-lg"></i></button>
+            <h3 class="text-lg font-black text-white" id="subTitle">設定</h3>
+        </div>
+        <div id="subBody" class="flex-1 overflow-y-auto px-5 py-5 pb-safe max-w-lg w-full mx-auto"></div>
+    </div>
+
+    <!-- 登機歡迎 / 起飛準備 -->
+    <div id="preflight" class="hidden fixed inset-0 z-[85] flex flex-col items-center justify-center px-6 text-center preflight-bg">
+        <div id="pfStage2" class="pf-stage w-full max-w-sm">
+            <span class="w-14 h-14 inline-block" data-logo="dark"></span>
+            <p class="text-[11px] font-bold tracking-[.35em] text-sky-300 mt-3">WELCOME ABOARD</p>
+            <h2 class="text-2xl font-black text-white mt-1">歡迎登機</h2>
+            <p class="text-xs text-slate-400 mt-1.5" id="pfInfo">AC-000 · 高雄 → 東京</p>
+            <p class="text-sm font-bold text-slate-200 mt-6 mb-3 text-left">起飛前準備</p>
+            <div class="space-y-2 text-left" id="pfChecklist">
+                <button type="button" class="pf-check" data-pfcheck><span class="pf-box"><i class="fas fa-check"></i></span><span class="flex-1"><span class="block font-bold text-white text-sm">手機調成勿擾模式</span><span class="block text-[10px] text-slate-400">關閉不必要的通知</span></span><i class="fas fa-bell-slash text-slate-500"></i></button>
+                <button type="button" class="pf-check" data-pfcheck><span class="pf-box"><i class="fas fa-check"></i></span><span class="flex-1"><span class="block font-bold text-white text-sm">準備好水和需要的資料</span><span class="block text-[10px] text-slate-400">起飛後盡量不離開座位</span></span><i class="fas fa-glass-water text-slate-500"></i></button>
+            </div>
+            <label class="block text-left mt-4">
+                <span class="text-[10px] font-bold text-slate-400 tracking-wider"><i class="fas fa-bullseye text-amber-400 mr-1"></i>本次航班任務 (選填)</span>
+                <input type="text" id="pfGoal" maxlength="40" placeholder="例如：完成報告第二章" class="mt-1.5 w-full bg-slate-900/80 border border-slate-700 rounded-xl px-3 py-3 text-white text-sm focus:outline-none focus:border-sky-500">
+            </label>
+            <button type="button" data-action="pf-go" class="w-full mt-5 bg-gradient-to-r from-sky-500 to-blue-600 text-white font-bold py-4 rounded-2xl shadow-lg active:scale-[0.98] transition"><i class="fas fa-plane-departure mr-2"></i>準備好了，起飛</button>
+            <button type="button" data-action="pf-back" class="w-full mt-2 text-slate-400 text-sm font-bold py-3 rounded-2xl active:bg-white/5"><i class="fas fa-arrow-left mr-2"></i>還沒準備好，返回登機證</button>
+        </div>
+        <div id="pfStage3" class="pf-stage hidden">
+            <p class="text-[11px] font-bold tracking-[.3em] text-sky-300" id="pfCdLabel">CABIN CREW, PREPARE FOR TAKE-OFF</p>
+            <p id="pfCount" class="pf-count">3</p>
+            <p class="text-sm text-slate-300" id="pfCdSub">深呼吸，準備開始專注</p>
+        </div>
+    </div>
+
+    <!-- 待機顯示 AOD -->
+    <div id="aod" class="hidden fixed inset-0 z-[120] bg-black select-none" data-action="aod-exit" role="dialog" aria-label="待機顯示，輕觸喚醒">
+        <div id="aodInner" class="absolute left-1/2 top-[42%] text-center transition-transform duration-[2000ms]" style="transform: translate(-50%,-50%)">
+            <p id="aodClock" class="text-7xl font-extralight text-slate-300 tabular-nums tracking-tight">00:00</p>
+            <p id="aodDate" class="text-xs text-slate-500 mt-1">--</p>
+            <div class="mt-8 flex items-center justify-center gap-2 text-slate-400">
+                <span id="aodIcon"><i class="fas fa-brain"></i></span>
+                <span id="aodPhase" class="text-sm font-bold">專注中</span>
+                <span id="aodPhaseTime" class="text-sm font-mono tabular-nums">00:00</span>
+            </div>
+            <div class="mt-5 w-56 mx-auto">
+                <div class="flex justify-between text-[10px] font-bold text-slate-500 mb-1"><span id="aodFrom">KHH</span><span id="aodRemain" class="font-mono">0:00:00</span><span id="aodTo">NRT</span></div>
+                <div class="relative h-px bg-slate-700"><div id="aodBar" class="absolute inset-y-0 left-0 bg-slate-400" style="width:0%"></div>
+                    <i id="aodPlane" class="fas fa-plane absolute -top-[7px] text-[13px] text-slate-300 -translate-x-1/2" style="left:0%"></i></div>
+            </div>
+        </div>
+        <p class="absolute bottom-8 inset-x-0 text-center text-[10px] text-slate-700">輕觸螢幕喚醒</p>
+    </div>
+
+    <!-- 對話框 -->
+    <div id="customDialog" class="hidden fixed inset-0 z-[100] bg-slate-950/80 flex items-center justify-center px-6 backdrop-blur-sm transition-opacity opacity-0 duration-300" role="alertdialog" aria-modal="true" aria-labelledby="cdTitleText">
+        <div class="bg-slate-800 border border-slate-700 rounded-3xl p-6 w-full max-w-sm shadow-2xl transition-transform scale-95 duration-300 max-h-[85dvh] overflow-y-auto" id="customDialogCard">
+            <h3 class="text-lg font-black text-white mb-3 tracking-wide flex items-center"><i class="fas fa-circle-info text-sky-400 mr-2 text-xl" id="cdIcon"></i><span id="cdTitleText">機長廣播</span></h3>
             <div id="cdMessage" class="text-sm text-slate-300 mb-6 leading-relaxed"></div>
-            <input type="text" id="cdInput" class="hidden w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-white mb-6 focus:outline-none focus:border-sky-500 uppercase font-bold text-center tracking-widest" placeholder="留白隨機分配" />
-            <div class="flex space-x-3" id="cdButtons"></div>
+            <input type="text" id="cdInput" class="hidden w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-white mb-6 focus:outline-none focus:border-sky-500 uppercase font-bold text-center tracking-widest" />
+            <div class="flex gap-3" id="cdButtons"></div>
         </div>
     </div>
 
-    <script>
-        // ==========================================
-        // 0. 客製化對話框系統
-        // ==========================================
-        function showCustomDialog({ title = "機長廣播", icon = "fa-info-circle", message, type = "alert", inputDefault = "", confirmText = "確定", cancelText = "取消", confirmColor = "bg-sky-500 hover:bg-sky-400", onConfirm, onCancel }) {
-            const dialog = document.getElementById('customDialog');
-            document.getElementById('cdTitleText').innerText = title;
-            document.getElementById('cdIcon').className = `fas ${icon} text-sky-400 mr-2 text-xl`;
-            document.getElementById('cdMessage').innerHTML = message;
-            
-            const dInput = document.getElementById('cdInput');
-            if (type === 'prompt') { dInput.classList.remove('hidden'); dInput.value = inputDefault; setTimeout(()=>dInput.focus(), 100); } 
-            else { dInput.classList.add('hidden'); }
-
-            const btnContainer = document.getElementById('cdButtons'); btnContainer.innerHTML = '';
-            const closeDialog = () => {
-                dialog.classList.remove('opacity-100'); dialog.classList.add('opacity-0');
-                document.getElementById('customDialogCard').classList.remove('scale-100'); document.getElementById('customDialogCard').classList.add('scale-95');
-                setTimeout(() => dialog.classList.add('hidden'), 300);
-            };
-
-            if (type === 'confirm' || type === 'prompt') {
-                const cancelBtn = document.createElement('button');
-                cancelBtn.className = "flex-1 py-3 rounded-xl font-bold text-slate-400 bg-slate-900 border border-slate-700 hover:bg-slate-700 transition text-sm";
-                cancelBtn.innerText = cancelText;
-                cancelBtn.onclick = () => { closeDialog(); if (onCancel) onCancel(); };
-                btnContainer.appendChild(cancelBtn);
-            }
-
-            const confirmBtn = document.createElement('button');
-            confirmBtn.className = `flex-1 py-3 rounded-xl font-bold text-white transition text-sm ${confirmColor}`;
-            confirmBtn.innerText = confirmText;
-            confirmBtn.onclick = () => { closeDialog(); if (onConfirm) { if (type === 'prompt') onConfirm(dInput.value); else onConfirm(); } };
-            btnContainer.appendChild(confirmBtn);
-
-            dialog.classList.remove('hidden'); void dialog.offsetWidth; 
-            dialog.classList.remove('opacity-0'); dialog.classList.add('opacity-100');
-            document.getElementById('customDialogCard').classList.remove('scale-95'); document.getElementById('customDialogCard').classList.add('scale-100');
-        }
-
-        // ==========================================
-        // 1. 核心資料庫 & 艙等/會員等級定義
-        // ==========================================
-        const airports = [
-            { code: "KHH", name: "高雄", lat: 22.5771, lon: 120.3500 }, { code: "TPE", name: "台北(桃園)", lat: 25.0777, lon: 121.2328 },
-            { code: "TSA", name: "台北(松山)", lat: 25.0697, lon: 121.5525 }, { code: "HKG", name: "香港", lat: 22.3089, lon: 113.9146 },
-            { code: "MFM", name: "澳門", lat: 22.1496, lon: 113.5915 }, { code: "NRT", name: "東京(成田)", lat: 35.7647, lon: 140.3863 }, 
-            { code: "HND", name: "東京(羽田)", lat: 35.5494, lon: 139.7798 }, { code: "KIX", name: "大阪(關西)", lat: 34.4272, lon: 135.2441 }, 
-            { code: "ICN", name: "首爾(仁川)", lat: 37.4692, lon: 126.4505 }, { code: "SIN", name: "新加坡", lat: 1.3592, lon: 103.9893 }, 
-            { code: "BKK", name: "曼谷", lat: 13.6811, lon: 100.7473 }, { code: "KUL", name: "吉隆坡", lat: 2.7456, lon: 101.7099 }, 
-            { code: "CGK", name: "雅加達", lat: -6.1256, lon: 106.6558 }, { code: "MNL", name: "馬尼拉", lat: 14.5086, lon: 121.0194 }, 
-            { code: "SGN", name: "胡志明市", lat: 10.8188, lon: 106.6519 }, { code: "DEL", name: "德里", lat: 28.5562, lon: 77.1000 }, 
-            { code: "DXB", name: "杜拜", lat: 25.2532, lon: 55.3657 }, { code: "DOH", name: "杜哈", lat: 25.2731, lon: 51.6080 }, 
-            { code: "IST", name: "伊斯坦堡", lat: 41.2753, lon: 28.7519 }, { code: "LHR", name: "倫敦", lat: 51.4700, lon: -0.4543 }, 
-            { code: "CDG", name: "巴黎", lat: 49.0097, lon: 2.5479 }, { code: "FRA", name: "法蘭克福", lat: 50.0333, lon: 8.5706 }, 
-            { code: "AMS", name: "阿姆斯特丹", lat: 52.3086, lon: 4.7639 }, { code: "MAD", name: "馬德里", lat: 40.4936, lon: -3.5668 }, 
-            { code: "FCO", name: "羅馬", lat: 41.8003, lon: 12.2388 }, { code: "JFK", name: "紐約", lat: 40.6413, lon: -73.7781 }, 
-            { code: "LAX", name: "洛杉磯", lat: 33.9425, lon: -118.4081 }, { code: "SFO", name: "舊金山", lat: 37.6188, lon: -122.3758 }, 
-            { code: "ORD", name: "芝加哥", lat: 41.9742, lon: -87.9073 }, { code: "YYZ", name: "多倫多", lat: 43.6777, lon: -79.6248 }, 
-            { code: "YVR", name: "溫哥華", lat: 49.1967, lon: -123.1815 }, { code: "GRU", name: "聖保羅", lat: -23.4356, lon: -46.4731 }, 
-            { code: "EZE", name: "布宜諾斯", lat: -34.8222, lon: -58.5358 }, { code: "SYD", name: "雪梨", lat: -33.9461, lon: 151.1772 }, 
-            { code: "MEL", name: "墨爾本", lat: -37.6690, lon: 144.8410 }, { code: "AKL", name: "奧克蘭", lat: -37.0082, lon: 174.7917 }
-        ];
-
-        function getDistance(lat1, lon1, lat2, lon2) {
-            const R = 3958.8; 
-            const dLat = (lat2 - lat1) * Math.PI / 180, dLon = (lon2 - lon1) * Math.PI / 180;
-            const a = Math.sin(dLat/2) * Math.sin(dLat/2) + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon/2) * Math.sin(dLon/2);
-            return Math.floor(R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a))));
-        }
-
-        // 會員等級設定 (加入雙語全名與星等顏色)
-        const MEMBER_TIERS = [
-            { fullName: "Oasis Member", chineseName: "綠洲卡", short: "OASIS", icon: '<i class="fas fa-star"></i>', minMins: 0, theme: "tier-oasis", unlockCabinIdx: 0, iconColor: "text-emerald-400" },
-            { fullName: "Silver Wing", chineseName: "銀翼卡", short: "SILVER", icon: '<i class="fas fa-star"></i><i class="fas fa-star"></i>', minMins: 10 * 60, theme: "tier-silver", unlockCabinIdx: 1, iconColor: "text-slate-300" },
-            { fullName: "Gold Star", chineseName: "金星卡", short: "GOLD", icon: '<i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>', minMins: 30 * 60, theme: "tier-gold", unlockCabinIdx: 2, iconColor: "text-yellow-300" },
-            { fullName: "Diamond", chineseName: "鑽石卡", short: "DIAMOND", icon: '<i class="fas fa-crown"></i>', minMins: 50 * 60, theme: "tier-diamond", unlockCabinIdx: 3, iconColor: "text-yellow-500" }
-        ];
-
-        const CABIN_CLASSES = [
-            { name: "Economy (經濟艙)", short: "ECONOMY", theme: "cabin-economy" },
-            { name: "Premium Economy (豪華經濟艙)", short: "PREMIUM ECO", theme: "cabin-premium" },
-            { name: "Business (商務艙)", short: "BUSINESS", theme: "cabin-business" },
-            { name: "First Class (頭等艙)", short: "FIRST CLASS", theme: "cabin-first" }
-        ];
-
-        let userData = { 
-            totalMins: 0, lastOrigin: "KHH", history: [],
-            settings: { originLogic: 'last', fixedOrigin: 'KHH', enablePomodoro: true, pomodoroMins: 25, restMins: 5, longRestMins: 15, passengerName: 'ANGUS VIP' } 
-        };
-        
-        let isBoarding = false; let selectingTarget = ''; 
-        let currentFlight = { origin: null, dest: null, durationMins: 120, startTime: 0, globalEndTime: 0, phaseEndTime: 0, state: 'idle', cycleCount: 0 };
-        let currentBooking = { cabinObj: CABIN_CLASSES[0], seat: '32A', gate: 'D4' };
-        let timerInterval;
-
-        function formatHours(mins) { return `${Math.floor(mins/60)}h ${mins%60}m`; }
-        function getQualifyingMins() {
-            const thirtyDaysAgo = new Date(); thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-            return userData.history.filter(h => new Date(h.date) >= thirtyDaysAgo && h.status !== 'CANCELLED').reduce((sum, h) => sum + h.actualMins, 0);
-        }
-        function getCurrentTier() {
-            const qMins = getQualifyingMins();
-            return MEMBER_TIERS.slice().reverse().find(t => qMins >= t.minMins) || MEMBER_TIERS[0];
-        }
-        function getValidityStr() {
-            const date = new Date(); date.setMonth(date.getMonth() + 1); 
-            return `${String(date.getMonth() + 1).padStart(2, '0')}/${date.getFullYear()}`;
-        }
-
-        // ==========================================
-        // 2. 音效與通知引擎
-        // ==========================================
-        let audioCtx, engineNode;
-        function initAudio() { try { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === 'suspended') audioCtx.resume(); } catch(e){} }
-        function playDing() { try { initAudio(); const osc1 = audioCtx.createOscillator(), osc2 = audioCtx.createOscillator(), gain = audioCtx.createGain(); osc1.type = 'sine'; osc2.type = 'sine'; osc1.frequency.setValueAtTime(800, audioCtx.currentTime); osc2.frequency.setValueAtTime(600, audioCtx.currentTime + 0.4); gain.gain.setValueAtTime(0, audioCtx.currentTime); gain.gain.linearRampToValueAtTime(0.5, audioCtx.currentTime + 0.05); gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 1.5); osc1.connect(gain); osc2.connect(gain); gain.connect(audioCtx.destination); osc1.start(); osc1.stop(audioCtx.currentTime + 0.4); osc2.start(audioCtx.currentTime + 0.4); osc2.stop(audioCtx.currentTime + 1.5); } catch(e){} }
-        function toggleEngineNoise(play) { try { initAudio(); if (play) { if (engineNode) return; const bufferSize = audioCtx.sampleRate * 2, buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate); const data = buffer.getChannelData(0); for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1; engineNode = audioCtx.createBufferSource(); engineNode.buffer = buffer; engineNode.loop = true; const filter = audioCtx.createBiquadFilter(), gain = audioCtx.createGain(); filter.type = 'lowpass'; filter.frequency.value = 250; gain.gain.value = 0.005; engineNode.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination); engineNode.start(); } else { if (engineNode) { engineNode.stop(); engineNode.disconnect(); engineNode = null; } } } catch(e){} }
-
-        function requestNotificationQuietly() { try { if ("Notification" in window && Notification.permission !== "granted" && Notification.permission !== "denied") Notification.requestPermission(); } catch(e){} }
-        function sendNotification(title, body) { try { if ("Notification" in window && Notification.permission === "granted") new Notification(title, { body: body }); } catch(e){} }
-
-        // ==========================================
-        // 3. 資料與備份管理
-        // ==========================================
-        function loadData() {
-            const saved = localStorage.getItem('angusFlightDataV5'); 
-            if(saved) {
-                let p = JSON.parse(saved);
-                userData.totalMins = p.totalMins || 0; userData.lastOrigin = p.lastOrigin || "KHH"; userData.history = Array.isArray(p.history) ? p.history : [];
-                if(p.settings) userData.settings = { ...userData.settings, ...p.settings };
-            } else {
-                const oldSaved = localStorage.getItem('angusFlightDataV4') || localStorage.getItem('angusFlightDataV3');
-                if(oldSaved) {
-                    let p = JSON.parse(oldSaved);
-                    userData.totalMins = p.totalMins || 0; userData.lastOrigin = p.lastOrigin || "KHH"; userData.history = Array.isArray(p.history) ? p.history : [];
-                    if(p.settings) userData.settings = { ...userData.settings, ...p.settings };
-                    saveData();
-                }
-            }
-            updateProfileUI(); updateSettingsUI();
-        }
-
-        function saveData() { localStorage.setItem('angusFlightDataV5', JSON.stringify(userData)); updateProfileUI(); }
-        
-        function exportData() {
-            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(userData));
-            const downloadNode = document.createElement('a'); downloadNode.setAttribute("href", dataStr); downloadNode.setAttribute("download", "angus_flight_backup.json");
-            document.body.appendChild(downloadNode); downloadNode.click(); downloadNode.remove();
-            showCustomDialog({ title: "匯出成功", icon: "fa-check-circle", message: "您的飛行紀錄已成功匯出至裝置。" });
-        }
-
-        function importData(event) {
-            const file = event.target.files[0]; if (!file) return;
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                try {
-                    const parsed = JSON.parse(e.target.result);
-                    if (parsed && typeof parsed.totalMins !== 'undefined') {
-                        userData = parsed; saveData(); initDispatcher();
-                        showCustomDialog({ title: "匯入成功", icon: "fa-check-circle", message: "您的歷史飛行紀錄已成功還原！" });
-                    } else { throw new Error("Format Invalid"); }
-                } catch (err) { showCustomDialog({ title: "匯入失敗", icon: "fa-times-circle", message: "檔案格式錯誤，請選擇有效的 FocusFlight 備份檔。" }); }
-                event.target.value = '';
-            }; reader.readAsText(file);
-        }
-
-        function clearDataPrompt() {
-            showCustomDialog({
-                title: "危險操作：清除資料", icon: "fa-exclamation-triangle", type: "confirm", confirmColor: "bg-red-600 hover:bg-red-500",
-                message: "您確定要清除所有飛行時數、護照紀錄與設定嗎？此操作<span class='text-red-400 font-bold'>無法復原</span>！",
-                onConfirm: () => { localStorage.removeItem('angusFlightDataV5'); localStorage.removeItem('angusFlightDataV4'); localStorage.removeItem('angusFlightDataV3'); location.reload(); }
-            });
-        }
-
-        function updateProfileUI() { 
-            const tier = getCurrentTier();
-            document.getElementById('userLevelDisplay').innerHTML = `<i class="fas fa-plane mr-1 opacity-70"></i>${tier.short} Member`; 
-        }
-
-        function updateSettingsUI() {
-            ['last', 'fixed', 'random'].forEach(t => { document.getElementById(`btnLogic${t.charAt(0).toUpperCase() + t.slice(1)}`).className = userData.settings.originLogic === t ? "py-2 text-sm rounded-lg font-bold bg-sky-500 text-white shadow transition" : "py-2 text-sm rounded-lg font-bold text-slate-400 hover:text-white transition"; });
-            document.getElementById('fixedBaseSetting').style.display = (userData.settings.originLogic === 'fixed') ? 'block' : 'none';
-            const baseApt = airports.find(a => a.code === userData.settings.fixedOrigin); if(baseApt) document.getElementById('baseAirportName').innerText = `${baseApt.name} (${baseApt.code})`;
-            
-            document.getElementById('setEnablePomodoro').checked = userData.settings.enablePomodoro;
-            document.getElementById('pomodoroSettingsBlock').style.display = userData.settings.enablePomodoro ? 'block' : 'none';
-
-            document.getElementById('setPomodoroSlider').value = userData.settings.pomodoroMins; document.getElementById('setPomodoroVal').innerText = `${userData.settings.pomodoroMins} 分鐘`;
-            document.getElementById('setRestSlider').value = userData.settings.restMins; document.getElementById('setRestVal').innerText = `${userData.settings.restMins} 分鐘`;
-            document.getElementById('setLongRestSlider').value = userData.settings.longRestMins; document.getElementById('setLongRestVal').innerText = `${userData.settings.longRestMins} 分鐘`;
-            document.getElementById('setPassengerName').value = userData.settings.passengerName;
-        }
-
-        function setOriginLogic(logic) { userData.settings.originLogic = logic; saveData(); updateSettingsUI(); initDispatcher(); }
-        function saveSettings() {
-            userData.settings.enablePomodoro = document.getElementById('setEnablePomodoro').checked;
-            userData.settings.pomodoroMins = parseInt(document.getElementById('setPomodoroSlider').value);
-            userData.settings.restMins = parseInt(document.getElementById('setRestSlider').value);
-            userData.settings.longRestMins = parseInt(document.getElementById('setLongRestSlider').value);
-            userData.settings.passengerName = document.getElementById('setPassengerName').value.trim() || "ANGUS VIP";
-            saveData(); updateSettingsUI();
-        }
-
-        // ==========================================
-        // 4. Modal 選單系統
-        // ==========================================
-        function showTierInfo() {
-            let htmlContent = `<div class="text-left space-y-3 mt-2">`;
-            MEMBER_TIERS.forEach(t => {
-                htmlContent += `
-                    <div class="bg-black/20 p-3 rounded-xl border border-white/5 relative overflow-hidden">
-                        <div class="relative z-10">
-                            <p class="font-bold text-sky-400 text-sm tracking-wide">${t.fullName} <span class="text-[10px] text-sky-200 ml-1">${t.chineseName}</span></p>
-                            <p class="text-[10px] text-slate-300 mt-1">維持條件: 30天內飛滿 ${Math.floor(t.minMins/60)}h</p>
-                            <p class="text-[10px] text-slate-400">解鎖預訂: 最高 ${CABIN_CLASSES[t.unlockCabinIdx].name}</p>
-                        </div>
-                        <div class="absolute right-2 top-1/2 transform -translate-y-1/2 text-4xl opacity-10 ${t.iconColor}">${t.icon}</div>
-                    </div>`;
-            });
-            htmlContent += `</div><p class="text-[9px] text-slate-500 mt-4 text-center">註：若滾動30天內未達保級時數，系統將為您降級。</p>`;
-            showCustomDialog({ title: "Angus Club 會員權益", icon: "fa-crown", message: htmlContent, confirmText: "了解" });
-        }
-
-        function editGate() {
-            showCustomDialog({
-                title: "修改登機門", icon: "fa-door-open", message: "請輸入專屬登機門編號 (若留白則由系統隨機分配):",
-                type: "prompt", inputDefault: currentBooking.gate,
-                onConfirm: (val) => {
-                    const trimmed = val ? val.trim() : "";
-                    if(trimmed === "") { const gates = ['A1','A5','B2','C8','D4','D9','E2']; currentBooking.gate = gates[Math.floor(Math.random()*gates.length)]; } 
-                    else { currentBooking.gate = trimmed.toUpperCase(); }
-                    updateDispatcherUI();
-                }
-            });
-        }
-
-        function openSelectionModal(target) {
-            selectingTarget = target; const list = document.getElementById('modalList'); list.innerHTML = '';
-            
-            if(['origin', 'dest', 'base'].includes(target)) {
-                document.getElementById('modalTitle').innerText = '選擇機場';
-                const exclude = target === 'dest' ? currentFlight.origin.code : null;
-                airports.forEach(apt => {
-                    if(exclude === apt.code) return;
-                    const btn = document.createElement('button'); btn.className = "w-full bg-slate-800/80 hover:bg-slate-700 p-4 rounded-2xl flex justify-between items-center text-left transition";
-                    btn.innerHTML = `<div><p class="font-bold text-white text-lg">${apt.code}</p><p class="text-xs text-slate-400">${apt.name}</p></div><i class="fas fa-chevron-right text-slate-600"></i>`;
-                    btn.onclick = () => { selectValue(apt); closeSelectionModal(); }; list.appendChild(btn);
-                });
-            } else if (target === 'class') {
-                document.getElementById('modalTitle').innerText = '選擇艙等';
-                const currentTier = getCurrentTier();
-                CABIN_CLASSES.forEach((cabin, idx) => {
-                    const isUnlocked = currentTier.unlockCabinIdx >= idx;
-                    const btn = document.createElement('button'); btn.className = `w-full p-4 rounded-2xl flex justify-between items-center text-left transition ${isUnlocked ? 'bg-slate-800/80 hover:bg-slate-700' : 'bg-slate-900 border border-slate-700 locked-class'}`;
-                    btn.innerHTML = `<div><p class="font-bold text-white text-lg">${cabin.short}</p><p class="text-[10px] text-slate-400 mt-1">${cabin.name}</p></div>${isUnlocked ? '<i class="fas fa-check-circle text-sky-500"></i>' : '<i class="fas fa-lock text-slate-600"></i>'}`;
-                    if(isUnlocked) btn.onclick = () => { selectValue(cabin); closeSelectionModal(); }; list.appendChild(btn);
-                });
-            } else if (target === 'seat') {
-                document.getElementById('modalTitle').innerText = '選擇座位';
-                const seatMapContainer = document.createElement('div'); seatMapContainer.className = "bg-slate-800/50 p-4 rounded-3xl mx-auto w-full max-w-[300px]";
-                
-                const cls = currentBooking.cabinObj.short; let rows = [], layout = [];
-                if(cls === "FIRST CLASS") { rows = [1,2,3,4]; layout = ['A', 'gap', 'F']; }
-                else if(cls === "BUSINESS") { rows = [10,11,12,13,14]; layout = ['A', 'gap', 'D', 'G', 'gap', 'K']; }
-                else { rows = [30,31,32,33,34,35,36]; layout = ['A', 'B', 'C', 'gap', 'H', 'J', 'K']; }
-
-                seatMapContainer.innerHTML = `<div class="text-center text-slate-500 mb-6 border-b border-slate-700 pb-2"><i class="fas fa-caret-up text-2xl"></i><p class="text-[10px] font-bold tracking-widest uppercase">Front</p></div>`;
-                rows.forEach(r => {
-                    const rowDiv = document.createElement('div'); rowDiv.className = "flex justify-center items-center mb-3";
-                    const takenSeats = []; if(Math.random() > 0.3) takenSeats.push(layout[Math.floor(Math.random() * layout.length)]);
-                    layout.forEach(col => {
-                        if(col === 'gap') { const gap = document.createElement('div'); gap.className = "seat-gap"; rowDiv.appendChild(gap); } 
-                        else {
-                            const seatNum = `${r}${col}`; const isTaken = takenSeats.includes(col) && seatNum !== currentBooking.seat; const isCurrent = seatNum === currentBooking.seat;
-                            const btn = document.createElement('button'); btn.className = `seat-btn ${isTaken ? 'taken' : 'avail'}`; btn.innerText = col;
-                            if(isCurrent) { btn.style.backgroundColor = '#38bdf8'; btn.style.color = '#fff'; }
-                            if(!isTaken) { btn.onclick = () => { selectValue(seatNum); closeSelectionModal(); }; }
-                            rowDiv.appendChild(btn);
-                        }
-                    }); seatMapContainer.appendChild(rowDiv);
-                }); list.appendChild(seatMapContainer);
-            }
-            
-            const modal = document.getElementById('selectionModal'); modal.classList.remove('hidden'); 
-            void modal.offsetWidth; modal.classList.remove('opacity-0'); modal.classList.add('opacity-100');
-        }
-
-        function closeSelectionModal() {
-            const modal = document.getElementById('selectionModal'); modal.classList.remove('opacity-100'); modal.classList.add('opacity-0');
-            setTimeout(() => modal.classList.add('hidden'), 300);
-        }
-
-        function selectValue(val) {
-            if(selectingTarget === 'base') { userData.settings.fixedOrigin = val.code; saveSettings(); initDispatcher(); }
-            else if(selectingTarget === 'origin') { currentFlight.origin = val; handleManualAirportChange(); }
-            else if(selectingTarget === 'dest') { currentFlight.dest = val; handleManualAirportChange(); }
-            else if(selectingTarget === 'class') { currentBooking.cabinObj = val; currentBooking.seat = val.short==="FIRST CLASS"?"1A":(val.short==="BUSINESS"?"10A":"32A"); updateDispatcherUI(); }
-            else if(selectingTarget === 'seat') { currentBooking.seat = val; updateDispatcherUI(); }
-        }
-
-        // ==========================================
-        // 5. 航班簽派與預訂
-        // ==========================================
-        function initDispatcher() {
-            let oCode = "KHH";
-            if(userData.settings.originLogic === 'last') oCode = userData.lastOrigin;
-            else if(userData.settings.originLogic === 'fixed') oCode = userData.settings.fixedOrigin;
-            else if(userData.settings.originLogic === 'random') oCode = airports[Math.floor(Math.random()*airports.length)].code;
-            currentFlight.origin = airports.find(a => a.code === oCode) || airports[0];
-            const gates = ['A1','A5','B2','C8','D4','D9','E2']; currentBooking.gate = gates[Math.floor(Math.random()*gates.length)];
-            
-            const tier = getCurrentTier();
-            currentBooking.cabinObj = CABIN_CLASSES[tier.unlockCabinIdx];
-            currentBooking.seat = currentBooking.cabinObj.short==="FIRST CLASS"?"1A":(currentBooking.cabinObj.short==="BUSINESS"?"10A":"32A");
-            handleSliderChange();
-        }
-
-        function handleSliderChange() {
-            const mins = parseInt(document.getElementById('durationSlider').value);
-            const displayEl = document.getElementById('durationDisplay');
-            if(displayEl) displayEl.innerText = formatHours(mins);
-            currentFlight.durationMins = mins;
-            
-            const targetMiles = (mins / 60) * 500;
-            let bestDest = airports[1], minDiff = Infinity;
-            for(let a of airports) {
-                if(a.code === currentFlight.origin.code) continue;
-                const dist = getDistance(currentFlight.origin.lat, currentFlight.origin.lon, a.lat, a.lon);
-                const diff = Math.abs(dist - targetMiles);
-                if(diff < minDiff) { minDiff = diff; bestDest = a; }
-            }
-            currentFlight.dest = bestDest; 
-            updateDispatcherUI();
-        }
-
-        function handleManualAirportChange() {
-            const dist = getDistance(currentFlight.origin.lat, currentFlight.origin.lon, currentFlight.dest.lat, currentFlight.dest.lon);
-            let mins = Math.round((dist / 500) * 60);
-            if(mins < 15) mins = 15; if(mins > 300) mins = 300;
-            currentFlight.durationMins = mins;
-            const sliderEl = document.getElementById('durationSlider'); if(sliderEl) sliderEl.value = mins;
-            const displayEl = document.getElementById('durationDisplay'); if(displayEl) displayEl.innerText = formatHours(mins);
-            updateDispatcherUI();
-        }
-
-        function updateDispatcherUI() {
-            document.getElementById('originCode').innerText = currentFlight.origin.code;
-            document.getElementById('originName').innerText = currentFlight.origin.name;
-            document.getElementById('destCode').innerText = currentFlight.dest.code;
-            document.getElementById('destName').innerText = currentFlight.dest.name;
-            document.getElementById('milesDisplay').innerText = formatHours(currentFlight.durationMins);
-            
-            document.getElementById('selectedClassDisplay').innerText = currentBooking.cabinObj.name;
-            document.getElementById('selectedSeatDisplay').innerText = currentBooking.seat;
-            document.getElementById('selectedGateDisplay').innerText = currentBooking.gate;
-        }
-
-        function bookFlight() {
-            playDing(); requestNotificationQuietly();
-            
-            document.getElementById('bpOrigin').innerText = currentFlight.origin.code;
-            document.getElementById('bpDest').innerText = currentFlight.dest.code;
-            document.getElementById('bpPassengerName').innerText = userData.settings.passengerName;
-            
-            let codeVal = (currentFlight.origin.code.charCodeAt(0) + currentFlight.dest.code.charCodeAt(1)) % 900 + 100;
-            document.getElementById('bpFlightNum').innerText = `AC-${codeVal}`;
-            document.getElementById('bpGate').innerText = currentBooking.gate;
-            document.getElementById('bpSeat').innerText = currentBooking.seat;
-            document.getElementById('bpClass').innerText = currentBooking.cabinObj.short;
-            document.getElementById('boardingPass').className = `boarding-pass p-6 cursor-pointer ${currentBooking.cabinObj.theme}`;
-            
-            const now = new Date(); document.getElementById('bpDepTime').innerText = `DEP ${now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}`;
-            const arrDate = new Date(now.getTime() + (currentFlight.durationMins * 60 * 1000)); document.getElementById('bpArrTime').innerText = `ARR ${arrDate.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}`;
-
-            document.getElementById('mainHeader').classList.add('opacity-0'); document.getElementById('bottomNav').classList.add('opacity-0');
-            setTimeout(() => { document.getElementById('mainHeader').classList.add('hidden'); document.getElementById('bottomNav').classList.add('hidden'); }, 300);
-            switchView('boarding-pass');
-        }
-
-        function cancelBooking() { 
-            document.getElementById('mainHeader').classList.remove('hidden'); document.getElementById('bottomNav').classList.remove('hidden');
-            void document.getElementById('mainHeader').offsetWidth;
-            document.getElementById('mainHeader').classList.remove('opacity-0'); document.getElementById('bottomNav').classList.remove('opacity-0');
-            switchView('dispatcher', document.querySelectorAll('.nav-item')[0]); 
-        }
-
-        // ==========================================
-        // 6. 飛行中核心邏輯
-        // ==========================================
-        function switchView(viewId, navEl) {
-            ['dispatcher', 'boarding-pass', 'flight', 'member', 'passport', 'settings'].forEach(v => { const el = document.getElementById(`view-${v}`); if(el) { el.classList.add('hidden'); el.classList.remove('flex'); } });
-            const target = document.getElementById(`view-${viewId}`);
-            if(target) { target.classList.remove('hidden'); target.classList.add('flex'); }
-            if(navEl) { document.querySelectorAll('.nav-item').forEach(el => { el.classList.remove('active', 'text-sky-400'); el.classList.add('text-slate-500'); }); navEl.classList.add('active', 'text-sky-400'); navEl.classList.remove('text-slate-500'); }
-            if(viewId === 'member') renderMemberCard();
-            if(viewId === 'passport') { renderPassport(); togglePassportTab('stamps'); }
-        }
-
-        const bpElement = document.getElementById('boardingPass');
-        let touchStartY = 0;
-        bpElement.addEventListener('touchstart', e => { touchStartY = e.touches[0].clientY; }, {passive: true});
-        bpElement.addEventListener('touchend', e => { if (e.changedTouches[0].clientY - touchStartY > 40) tearBoardingPass(); }, {passive: true});
-        bpElement.addEventListener('click', () => { tearBoardingPass(); });
-
-        function tearBoardingPass() {
-            if(isBoarding) return; isBoarding = true; playDing(); 
-            const bpTop = document.getElementById('bp-top'), bpBot = document.getElementById('bp-bottom');
-            if(bpTop) bpTop.classList.add('anim-tear-top'); if(bpBot) bpBot.classList.add('anim-tear-bot');
-            
-            setTimeout(() => { 
-                try { startFlight(); } catch(e) { console.error(e); } 
-                finally { if(bpTop) bpTop.classList.remove('anim-tear-top'); if(bpBot) bpBot.classList.remove('anim-tear-bot'); isBoarding = false; }
-            }, 800);
-        }
-
-        let currentAlt = 0; let currentSpd = 0;
-
-        function startFlight() {
-            document.getElementById('inFlightOrigin').innerText = currentFlight.origin.code; document.getElementById('inFlightDest').innerText = currentFlight.dest.code;
-            currentAlt = 0; currentSpd = 0; currentFlight.cycleCount = 0; switchView('flight');
-            
-            const now = Date.now(); currentFlight.startTime = now; currentFlight.globalEndTime = now + (currentFlight.durationMins * 60 * 1000);
-            const depDate = new Date(now); const arrDate = new Date(currentFlight.globalEndTime);
-            document.getElementById('ifDepTime').innerText = `DEP ${depDate.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}`;
-            document.getElementById('ifArrTime').innerText = `ARR ${arrDate.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}`;
-            
-            const cycleText = userData.settings.enablePomodoro ? `(機上服務: 每 ${userData.settings.pomodoroMins}m / 長休 ${userData.settings.longRestMins}m)` : "(直飛航班：無機上服務)";
-            document.getElementById('flightServiceCycle').innerText = cycleText;
-            
-            toggleEngineNoise(true); startPhase('focus');
-        }
-
-        function startPhase(phase) {
-            currentFlight.state = phase; const now = Date.now(); let phaseDurationMs = 0;
-            const sEl = document.getElementById('flightStatusText'), subEl = document.getElementById('flightPhaseText'), pEl = document.getElementById('phaseProgress');
-            const lblEl = document.getElementById('phaseLabel'), bSrv = document.getElementById('btnService'), bLSrv = document.getElementById('btnLongService');
-            const bRes = document.getElementById('btnResume'), ctl = document.getElementById('flightControls'), bBell = document.getElementById('btnServiceBell');
-            const bEnd = document.getElementById('btnEndBreakEarly');
-
-            [bSrv, bLSrv, bRes, ctl, bBell, bEnd].forEach(b => { if(b) b.classList.add('hidden'); });
-
-            if(phase === 'focus') {
-                phaseDurationMs = userData.settings.enablePomodoro ? (userData.settings.pomodoroMins * 60 * 1000) : (currentFlight.globalEndTime - now);
-                if(sEl) sEl.innerText = "巡航中"; if(subEl) subEl.innerText = "請保持專注，抵達前請勿離開座位";
-                if(pEl) pEl.setAttribute('stroke', '#38bdf8'); if(ctl) ctl.classList.remove('hidden'); 
-                
-                if (!userData.settings.enablePomodoro) { if(lblEl) lblEl.innerText = "距離降落 (直飛中)"; } 
-                else if ((currentFlight.globalEndTime - now) <= phaseDurationMs) { if(lblEl) lblEl.innerText = "距離降落 (Approaching)"; } 
-                else { if(lblEl) lblEl.innerText = "距離機上服務"; if(bBell) bBell.classList.remove('hidden'); }
-                if(lblEl) lblEl.className = "text-[10px] font-bold text-sky-400 uppercase tracking-widest mt-2";
-
-            } else if (phase === 'rest' || phase === 'rest_long') {
-                phaseDurationMs = (phase === 'rest_long' ? userData.settings.longRestMins : userData.settings.restMins) * 60 * 1000;
-                if(sEl) sEl.innerText = phase === 'rest_long' ? "供餐服務" : "餐飲服務";
-                if(subEl) subEl.innerText = phase === 'rest_long' ? "長休息：請享用豪華機上餐食與娛樂" : "短休息：您可以稍微伸展或喝杯水";
-                if(pEl) pEl.setAttribute('stroke', phase === 'rest_long' ? '#c084fc' : '#eab308');
-                if(lblEl) { lblEl.innerText = phase === 'rest_long' ? "長休息時間" : "休息時間"; lblEl.className = `text-[10px] font-bold uppercase tracking-widest mt-2 ${phase === 'rest_long' ? 'text-purple-400' : 'text-yellow-500'}`; }
-                if(bEnd) bEnd.classList.remove('hidden');
-            }
-            const globalRemain = currentFlight.globalEndTime - now; if (phaseDurationMs > globalRemain) phaseDurationMs = globalRemain;
-            currentFlight.phaseEndTime = now + phaseDurationMs;
-            clearInterval(timerInterval); timerInterval = setInterval(tick, 1000); tick();
-        }
-
-        function tick() {
-            const now = Date.now(), globalRemain = currentFlight.globalEndTime - now, phaseRemain = currentFlight.phaseEndTime - now; updatePhysics(now);
-            if (globalRemain <= 0) { clearInterval(timerInterval); finishFlight(currentFlight.durationMins, "ARRIVED"); return; }
-            if (phaseRemain <= 0 && currentFlight.state.includes('focus') && userData.settings.enablePomodoro) { clearInterval(timerInterval); handleFocusComplete(); return; }
-            if (phaseRemain <= 0 && currentFlight.state.includes('rest')) { clearInterval(timerInterval); handleRestComplete(); return; }
-            updateTimerUI(globalRemain, phaseRemain > 0 ? phaseRemain : 0);
-        }
-
-        function updatePhysics(now) {
-            const elapsedMins = (now - currentFlight.startTime) / 60000; let targetAlt = 35000, targetSpd = 850;
-            if (elapsedMins < 3) { const ratio = elapsedMins / 3; targetAlt = 35000 * ratio; targetSpd = 850 * ratio; } 
-            else if (currentFlight.state.includes('rest') || currentFlight.state === 'waiting_focus') { targetAlt = 33000; targetSpd = 810; } 
-            else if ((currentFlight.globalEndTime - now) / 60000 < 3) { const ratio = ((currentFlight.globalEndTime - now) / 60000) / 3; targetAlt = 35000 * ratio; targetSpd = 850 * ratio; }
-            currentAlt += (targetAlt - currentAlt) * 0.1; currentSpd += (targetSpd - currentSpd) * 0.1;
-            const altEl = document.getElementById('flightAltitude'), spdEl = document.getElementById('flightSpeed');
-            if(altEl) altEl.innerText = `${Math.floor(currentAlt).toLocaleString()} ft`; if(spdEl) spdEl.innerText = `${Math.floor(currentSpd)} km/h`;
-        }
-
-        function updateTimerUI(globalMs, phaseMs) {
-            const totalGlobalMs = currentFlight.durationMins * 60 * 1000;
-            const gSecs = Math.floor(globalMs / 1000), gh = String(Math.floor(gSecs / 3600)).padStart(2, '0'), gm = String(Math.floor((gSecs % 3600) / 60)).padStart(2, '0'), gs = String(gSecs % 60).padStart(2, '0');
-            const remainEl = document.getElementById('inFlightRemaining'); if(remainEl) remainEl.innerText = `${gh}:${gm}:${gs}`;
-            
-            let gPercent = 1 - (globalMs / totalGlobalMs);
-            const globalProgEl = document.getElementById('globalProgress'), flightBarEl = document.getElementById('flightProgressBar'), flightIconEl = document.getElementById('flightProgressIcon');
-            if(globalProgEl) globalProgEl.style.strokeDashoffset = 289 - (gPercent * 289);
-            if(flightBarEl) flightBarEl.style.width = `${gPercent * 100}%`;
-            if(flightIconEl) flightIconEl.style.left = `${gPercent * 100}%`;
-
-            if (currentFlight.state === 'waiting_rest' || currentFlight.state === 'waiting_focus' || currentFlight.state === 'waiting_long_rest') return;
-
-            const pSecs = Math.floor(phaseMs / 1000), pm = String(Math.floor(pSecs / 60)).padStart(2, '0'), ps = String(pSecs % 60).padStart(2, '0');
-            const phaseTimeEl = document.getElementById('phaseTimeLeft'); if(phaseTimeEl) phaseTimeEl.innerText = `${pm}:${ps}`;
-
-            let phaseTotalMins = currentFlight.state.includes('rest') ? (currentFlight.state==='rest_long'?userData.settings.longRestMins:userData.settings.restMins) : userData.settings.pomodoroMins;
-            if(!userData.settings.enablePomodoro) phaseTotalMins = currentFlight.durationMins;
-            let totalPhaseMs = phaseTotalMins * 60 * 1000; if (totalPhaseMs > totalGlobalMs) totalPhaseMs = totalGlobalMs;
-            let pPercent = totalPhaseMs > 0 ? 1 - (phaseMs / totalPhaseMs) : 1;
-            const phaseProgEl = document.getElementById('phaseProgress'); if(phaseProgEl) phaseProgEl.style.strokeDashoffset = 251 - (pPercent * 251);
-        }
-
-        function ringServiceBell() { playDing(); currentFlight.phaseEndTime = Date.now(); tick(); }
-
-        function handleFocusComplete() {
-            playDing(); currentFlight.cycleCount++; const isLongRest = currentFlight.cycleCount % 4 === 0; currentFlight.state = isLongRest ? 'waiting_long_rest' : 'waiting_rest';
-            sendNotification(isLongRest ? "🍱 供餐服務" : "☕️ 機上服務", "空服員已抵達，請點擊畫面開始休息。");
-            document.getElementById('flightStatusText').innerText = "等待服務中"; document.getElementById('flightPhaseText').innerText = isLongRest ? "機上餐食已準備好，請點擊下方按鈕" : "空服員已抵達，請點擊下方按鈕";
-            document.getElementById('flightControls').classList.add('hidden'); document.getElementById('btnServiceBell').classList.add('hidden');
-            if(isLongRest) document.getElementById('btnLongService').classList.remove('hidden'); else document.getElementById('btnService').classList.remove('hidden');
-            document.getElementById('phaseTimeLeft').innerText = "00:00";
-        }
-
-        function handleRestComplete() {
-            playDing(); currentFlight.state = 'waiting_focus'; sendNotification("💺 安全帶指示燈亮起", "即將遇到亂流，請返回座位繼續專注。");
-            document.getElementById('flightStatusText').innerText = "指示燈亮起"; document.getElementById('flightPhaseText').innerText = "請返回座位並繫好安全帶";
-            document.getElementById('btnEndBreakEarly').classList.add('hidden'); document.getElementById('btnResume').classList.remove('hidden'); document.getElementById('phaseTimeLeft').innerText = "00:00";
-        }
-
-        function takeBreak(isLong) { playDing(); startPhase(isLong ? 'rest_long' : 'rest'); }
-        function resumeFocus() { playDing(); startPhase('focus'); }
-
-        // ==========================================
-        // 7. 降落、日誌與護照渲染
-        // ==========================================
-        function abortFlightPrompt() {
-            showCustomDialog({
-                title: "緊急迫降", icon: "fa-parachute-box", type: "confirm", confirmColor: "bg-red-500 hover:bg-red-400",
-                message: "確定要緊急迫降嗎？中斷旅程將無法獲得本次時數。",
-                onConfirm: () => {
-                    clearInterval(timerInterval); toggleEngineNoise(false); currentFlight.state = 'idle';
-                    document.getElementById('mainHeader').classList.remove('hidden', 'opacity-0'); document.getElementById('bottomNav').classList.remove('hidden', 'opacity-0');
-                    logFlight(0, "CANCELLED"); initDispatcher(); switchView('dispatcher', document.querySelectorAll('.nav-item')[0]);
-                    setTimeout(() => showCustomDialog({title: "航班已迫降", icon: "fa-info-circle", message: "歷史時數未扣除，請重新規劃航線。"}), 300);
-                }
-            });
-        }
-
-        function earlyLandPrompt() {
-            showCustomDialog({
-                title: "提早降落", icon: "fa-plane-arrival", type: "confirm",
-                message: "要請求提早降落嗎？系統將依您實際專注的比例記錄時數。",
-                onConfirm: () => { clearInterval(timerInterval); finishFlight(Math.floor((Date.now() - currentFlight.startTime) / 60000), "EARLY"); }
-            });
-        }
-
-        function finishFlight(earnedMins, statusType) {
-            playDing(); toggleEngineNoise(false); currentFlight.state = 'idle';
-            document.getElementById('mainHeader').classList.remove('hidden', 'opacity-0'); document.getElementById('bottomNav').classList.remove('hidden', 'opacity-0');
-            logFlight(earnedMins, statusType);
-            setTimeout(() => {
-                showCustomDialog({
-                    title: "降落成功", icon: "fa-check-circle",
-                    message: `歡迎來到 ${currentFlight.dest.name}！\n您本次專注獲得了 ${formatHours(earnedMins)} 的飛行時數。`,
-                    onConfirm: () => { initDispatcher(); switchView('passport', document.querySelectorAll('.nav-item')[2]); } 
-                });
-            }, 500);
-        }
-
-        function logFlight(earnedMins, statusType) {
-            userData.totalMins += earnedMins;
-            if(statusType !== "CANCELLED") userData.lastOrigin = currentFlight.dest.code;
-            const today = new Date();
-            userData.history.push({ id: today.getTime(), originCode: currentFlight.origin.code, destCode: currentFlight.dest.code, destName: currentFlight.dest.name, date: today.toISOString(), plannedMins: currentFlight.durationMins, actualMins: earnedMins, status: statusType });
-            saveData();
-        }
-
-        function renderMemberCard() {
-            const qMins = getQualifyingMins(); const tier = getCurrentTier(); let nextTier = null;
-            for(let i=0; i<MEMBER_TIERS.length; i++) { if(MEMBER_TIERS[i].short === tier.short && i < MEMBER_TIERS.length - 1) nextTier = MEMBER_TIERS[i+1]; }
-
-            document.getElementById('mcTopLevel').innerHTML = `<span class="${tier.iconColor}">${tier.icon}</span> <span class="ml-2">${tier.short}</span>`;
-            document.getElementById('mcName').innerText = userData.settings.passengerName;
-            document.getElementById('mcTotalHours').innerText = formatHours(userData.totalMins);
-            document.getElementById('mcValidity').innerText = getValidityStr();
-            document.getElementById('memberCard').className = `rounded-3xl p-5 shadow-2xl relative overflow-hidden flex-none ${tier.theme}`;
-
-            const progText = document.getElementById('mcProgressText'), progBar = document.getElementById('mcProgressBar'), progPercent = document.getElementById('mcProgressPercent');
-            if(nextTier) {
-                const diff = nextTier.minMins - qMins; const percent = Math.min(100, Math.floor((qMins / nextTier.minMins) * 100));
-                progText.innerText = `距升級 ${nextTier.short} 還需 ${formatHours(diff)}`; progPercent.innerText = `${percent}%`; progBar.style.width = `${percent}%`;
-            } else { progText.innerText = `您已達成最高終身榮耀`; progPercent.innerText = `100%`; progBar.style.width = `100%`; }
-
-            let arrCount = 0, earlyCount = 0, destFreq = {};
-            userData.history.forEach(h => {
-                if(h.status === 'ARRIVED') arrCount++; if(h.status === 'EARLY') earlyCount++;
-                if(h.status !== 'CANCELLED') destFreq[h.destCode] = (destFreq[h.destCode] || 0) + 1;
-            });
-            let topDest = "-", maxFreq = 0;
-            for(const [d, count] of Object.entries(destFreq)) { if(count > maxFreq) { maxFreq = count; topDest = d; } }
-
-            document.getElementById('statTotalFlights').innerText = userData.history.length;
-            document.getElementById('statArrived').innerText = arrCount;
-            document.getElementById('statEarly').innerText = earlyCount;
-            document.getElementById('statTopDest').innerText = topDest;
-        }
-
-        function togglePassportTab(tab) {
-            document.getElementById('tabStamps').className = tab === 'stamps' ? "flex-1 py-2.5 text-sm font-bold bg-slate-600 text-white rounded-lg shadow transition" : "flex-1 py-2.5 text-sm font-bold text-slate-400 hover:text-white transition";
-            document.getElementById('tabLogbook').className = tab === 'logbook' ? "flex-1 py-2.5 text-sm font-bold bg-slate-600 text-white rounded-lg shadow transition" : "flex-1 py-2.5 text-sm font-bold text-slate-400 hover:text-white transition";
-            document.getElementById('passportContent').style.display = tab === 'stamps' ? 'flex' : 'none';
-            document.getElementById('logbookContent').style.display = tab === 'logbook' ? 'flex' : 'none';
-        }
-
-        function renderPassport() {
-            const stampArea = document.getElementById('stampArea'); stampArea.innerHTML = '';
-            const validStamps = [...userData.history].filter(h => h.status !== 'CANCELLED').reverse();
-            validStamps.forEach(stamp => {
-                const el = document.createElement('div'), rot = Math.floor(Math.random() * 60) - 30;
-                el.className = 'stamp'; el.style.transform = `rotate(${rot}deg)`; const sd = new Date(stamp.date);
-                el.innerHTML = `<span class="text-[8px] tracking-widest uppercase">ARRIVED</span><span class="text-2xl leading-none mt-1">${stamp.destCode}</span><span class="stamp-date">${sd.getMonth()+1}/${sd.getDate()}</span>`;
-                stampArea.appendChild(el);
-            });
-
-            const logbookArea = document.getElementById('logbookArea'); logbookArea.innerHTML = ''; let validTime = 0;
-            [...userData.history].reverse().forEach(log => {
-                if(log.status !== 'CANCELLED') validTime += log.actualMins;
-                const el = document.createElement('div'); el.className = "bg-slate-800/80 rounded-xl p-3 flex justify-between items-center border border-slate-700/50 hover:bg-slate-700 transition flex-none";
-                const ld = new Date(log.date); let statusBadge = "";
-                if(log.status === "ARRIVED") statusBadge = `<span class="px-2 py-0.5 bg-emerald-500/20 text-emerald-400 rounded text-[9px] font-bold ml-2">ARRIVED</span>`;
-                else if(log.status === "EARLY") statusBadge = `<span class="px-2 py-0.5 bg-yellow-500/20 text-yellow-400 rounded text-[9px] font-bold ml-2">EARLY</span>`;
-                else statusBadge = `<span class="px-2 py-0.5 bg-red-500/20 text-red-400 rounded text-[9px] font-bold ml-2">CANCELLED</span>`;
-                el.innerHTML = `
-                    <div>
-                        <p class="font-black text-white text-lg flex items-center">${log.originCode} <i class="fas fa-plane text-xs text-sky-400 opacity-70 mx-2"></i> ${log.destCode} ${statusBadge}</p>
-                        <p class="text-[10px] text-slate-400 font-mono mt-1">${ld.getFullYear()}/${String(ld.getMonth()+1).padStart(2,'0')}/${String(ld.getDate()).padStart(2,'0')} • Planned ${formatHours(log.plannedMins)}</p>
-                    </div>
-                    <div class="text-right">
-                        <p class="font-black text-xl ${log.status === 'CANCELLED' ? 'text-slate-600' : 'text-sky-400'}">${log.status === 'CANCELLED' ? '0h 0m' : '+ '+formatHours(log.actualMins)}</p>
-                    </div>`;
-                logbookArea.appendChild(el);
-            });
-            document.getElementById('logbookTotalHours').innerText = `Total: ${formatHours(validTime)}`;
-        }
-
-        window.onload = () => { loadData(); initDispatcher(); switchView('dispatcher', document.querySelectorAll('.nav-item')[0]); };
-    </script>
+    <div id="toast" class="toast fixed left-1/2 z-[110] bg-slate-800/95 border border-slate-600 text-white text-sm font-bold px-4 py-3 rounded-2xl shadow-2xl backdrop-blur flex items-center gap-2 pointer-events-none" role="status" aria-live="polite"></div>
+
+    <div id="updateToast" class="hidden fixed left-4 right-4 bottom-toast z-[90] max-w-sm mx-auto bg-slate-800 border border-sky-500/40 rounded-2xl p-4 shadow-2xl flex items-center gap-3">
+        <i class="fas fa-rotate text-sky-400"></i>
+        <p class="flex-1 text-xs text-slate-200">新版本已就緒</p>
+        <button type="button" data-action="apply-update" class="text-xs font-bold bg-sky-500 text-white px-3 py-1.5 rounded-lg">立即更新</button>
+    </div>
+
+    <script src="js/app.js"></script>
 </body>
 </html>

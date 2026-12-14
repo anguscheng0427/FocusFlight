@@ -1,7 +1,7 @@
 {
   "id": "./",
   "name": "FocusFlight : Angus Airlines",
-  "short_name": "Angus Airlines",
+  "short_name": "FocusFlight",
   "description": "以飛行為主題的專注計時器：預訂航班、專注飛行、累積時數、蒐集護照印章。",
   "lang": "zh-TW",
   "dir": "ltr",
@@ -22,6 +22,6 @@
   "shortcuts": [
     { "name": "開始飛行", "short_name": "飛行", "url": "./?view=dispatcher", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "我的護照", "short_name": "護照", "url": "./?view=passport", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "會員哩程", "short_name": "哩程", "url": "./?view=member", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+    { "name": "哩程會員", "short_name": "會員", "url": "./?view=member", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
   ]
 }
